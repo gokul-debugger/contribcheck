@@ -263,6 +263,12 @@ Read [CONTRIBUTING.md](https://github.com/gokul-debugger/contribcheck/blob/main/
 - Browser extension for one-click inspection
 - Configurable organization policies and output formats
 
+## Citation
+
+If you use ContribCheck in research or a published workflow, cite the software
+version used. Citation metadata, including the author ORCID, is available in
+[CITATION.cff](CITATION.cff).
+
 ## License
 
 MIT
