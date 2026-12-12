@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+message: "If you use ContribCheck in research or a published workflow, cite the software version used."
+title: "ContribCheck: Evidence-Based GitHub Issue Readiness Checking"
+abstract: >-
+  A command-line tool and optional HTTP API for evaluating whether a GitHub
+  issue is ready for an open-source contribution. Checks use linked evidence
+  about dependencies, assignments, explicit work claims, competing pull
+  requests, contribution guidance, and repository health. Unverifiable signals
+  remain unknown. The output supports contributor coordination and does not
+  predict whether a maintainer will accept a contribution.
+authors:
+  - given-names: Gokul
+    family-names: Krishna
+    orcid: "https://orcid.org/0009-0007-5525-8059"
+version: "0.1.1"
+date-released: "2026-11-18"
+license: MIT
+repository-code: "https://github.com/gokul-debugger/contribcheck"
+url: "https://pypi.org/project/contribcheck/"
+keywords:
+  - open source
+  - GitHub
+  - contributor workflows
+  - issue triage
+  - developer tools
