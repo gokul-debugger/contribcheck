@@ -7,6 +7,7 @@ An evidence-based CLI and API that checks whether a GitHub issue is genuinely re
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/gokul-debugger/contribcheck/blob/main/LICENSE)
+[![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25127566-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25127566)
 
 ContribCheck identifies blockers that issue-discovery lists often miss: dependency issues, missing base branches, existing assignments, comment claims, competing pull requests, unhealthy default-branch CI, and missing contribution guidance.
 
@@ -266,7 +267,9 @@ Read [CONTRIBUTING.md](https://github.com/gokul-debugger/contribcheck/blob/main/
 ## Citation
 
 If you use ContribCheck in research or a published workflow, cite the software
-version used. Citation metadata, including the author ORCID, is available in
+version used. The archived source snapshot
+[0.1.1+git.82d675c](https://doi.org/10.5281/zenodo.25127566) is available on
+Zenodo. Citation metadata, including the author ORCID, is available in
 [CITATION.cff](CITATION.cff).
 
 ## License
