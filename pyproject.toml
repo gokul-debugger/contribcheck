@@ -8,7 +8,7 @@ version = "0.1.1"
 description = "Check whether a GitHub issue is genuinely ready for open-source contribution"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = "AGPL-3.0-only"
 authors = [{ name = "Gokul Krishna" }]
 keywords = [
   "cli",
@@ -25,7 +25,7 @@ classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",

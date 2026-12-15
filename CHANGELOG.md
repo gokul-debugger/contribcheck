@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Licensing
+
+- License new source revisions under GNU Affero General Public License v3.0
+  only (AGPL-3.0-only). Previously published 0.1.0 and 0.1.1 releases remain
+  available under MIT; no previously granted rights are revoked.
+
 ## 0.1.1 - 2026-11-18
 
 ### Fixed
