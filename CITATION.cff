@@ -17,6 +17,7 @@ version: "0.1.1+git.82d675c"
 doi: "10.5281/zenodo.25127566"
 commit: "82d675c0720f00eddb7b0984c7e389846fc82676"
 date-released: "2026-12-12"
+# This DOI cites the 0.1.1 snapshot that was released under MIT.
 license: MIT
 repository-code: "https://github.com/gokul-debugger/contribcheck"
 url: "https://pypi.org/project/contribcheck/"

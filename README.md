@@ -6,7 +6,7 @@ An evidence-based CLI and API that checks whether a GitHub issue is genuinely re
 [![PyPI](https://img.shields.io/pypi/v/contribcheck?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/gokul-debugger/contribcheck/blob/main/LICENSE)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](https://www.gnu.org/licenses/agpl-3.0.html)
 [![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25127566-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25127566)
 
 ContribCheck identifies blockers that issue-discovery lists often miss: dependency issues, missing base branches, existing assignments, comment claims, competing pull requests, unhealthy default-branch CI, and missing contribution guidance.
@@ -274,4 +274,14 @@ Zenodo. Citation metadata, including the author ORCID, is available in
 
 ## License
 
-MIT
+The current repository source is licensed under the GNU Affero General Public
+License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE). If you modify this
+software and let users interact with it over a network, AGPL-3.0-only requires
+you to offer those users the corresponding source code under the license terms.
+
+The previously published ContribCheck 0.1.0 and 0.1.1 releases, including the
+[0.1.1 Zenodo snapshot](https://doi.org/10.5281/zenodo.25127566), were released
+under MIT. That existing MIT grant remains in effect for those versions; this
+change does not revoke permissions already granted.
+
+Copyright (C) 2026 Gokul Krishna.

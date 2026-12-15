@@ -20,13 +20,17 @@ Create a GitHub environment named `pypi`. Add required-reviewer protection befor
 
 1. Confirm `main` is clean and CI is passing.
 2. Set the same release version in `pyproject.toml` and `src/contribcheck/__init__.py`.
+   The next PyPI release must use a new version; do not try to replace 0.1.1.
 3. Update `uv.lock` when the project version or dependencies change.
    Update `CHANGELOG.md` with the release notes and confirm that it is included in the source distribution.
-4. Run the full local quality suite.
-5. Build both distributions and inspect their contents.
-6. Create an annotated `vX.Y.Z` tag from the intended commit.
-7. Publish a GitHub release for that tag.
-8. Wait for the `Publish to PyPI` workflow to finish.
-9. Verify installation in a clean environment with `pipx install contribcheck`.
+4. Confirm the release's license identifier and bundled `LICENSE` file agree.
+   The repository's license changed to AGPL-3.0-only after the 0.1.1 release;
+   do not replace or overwrite the already-published MIT 0.1.0 or 0.1.1 files.
+5. Run the full local quality suite.
+6. Build both distributions and inspect their contents.
+7. Create an annotated `vX.Y.Z` tag from the intended commit.
+8. Publish a GitHub release for that tag.
+9. Wait for the `Publish to PyPI` workflow to finish.
+10. Verify installation in a clean environment with `pipx install contribcheck`.
 
 The workflow refuses to publish when the release tag and package metadata versions differ. PyPI does not permit replacing an uploaded version, so publish only from a reviewed commit.
