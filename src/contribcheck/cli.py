@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import os
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -12,6 +11,7 @@ import httpx
 import typer
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from contribcheck import __version__
 from contribcheck.analyzer import IssueAnalyzer
@@ -25,6 +25,7 @@ from contribcheck.models import (
     OverallStatus,
     SignalStatus,
 )
+from contribcheck.workflows import inspect_many, resolve_actor, scan_repository, summarize
 
 app = typer.Typer(
     name="contribcheck",
@@ -165,7 +166,7 @@ def batch(
     if json_output:
         typer.echo(report.model_dump_json(indent=2))
     else:
-        _render_batch_report(report)
+        _render_results(report.results, report.summary)
 
     if report.summary.failed:
         raise typer.Exit(code=1)
@@ -173,6 +174,80 @@ def batch(
         raise typer.Exit(code=2)
     if fail_on == FailOn.CAUTION and (report.summary.caution or report.summary.blocked):
         raise typer.Exit(code=2)
+
+
+@app.command()
+def scan(
+    repository: Annotated[str, typer.Argument(help="GitHub repository URL or owner/repository.")],
+    label: Annotated[
+        str | None, typer.Option(help="Filter by label name (or comma-separated names).")
+    ] = None,
+    candidates: Annotated[
+        int, typer.Option(min=1, max=30, help="Maximum number of recent issues to inspect.")
+    ] = 5,
+    limit: Annotated[int, typer.Option(min=1, max=30, help="Maximum ranked results to show.")] = 5,
+    actor: Annotated[
+        str | None,
+        typer.Option(help="Treat assignments and claims by this GitHub user as your own."),
+    ] = None,
+    token: Annotated[str | None, typer.Option(envvar="GITHUB_TOKEN", hidden=True)] = None,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Print the scan report as JSON.")
+    ] = False,
+    base_url: Annotated[
+        str | None, typer.Option(help="GitHub API endpoint; overrides GITHUB_API_URL.")
+    ] = None,
+) -> None:
+    """Rank a sample of open issues in one repository, without writing to GitHub."""
+
+    if label is not None and not (label := label.strip()):
+        raise typer.BadParameter("Label cannot be blank.", param_hint="--label")
+    try:
+        report = asyncio.run(
+            scan_repository(
+                repository,
+                label=label,
+                candidates=candidates,
+                limit=limit,
+                actor=actor,
+                token=token,
+                base_url=base_url,
+            )
+        )
+    except (ContribCheckError, httpx.HTTPError, ValueError) as error:
+        typer.echo(f"Scan failed: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+    if json_output:
+        typer.echo(report.model_dump_json(indent=2))
+    elif not report.results:
+        console.print("No matching open issues were found in the scanned pages.")
+    else:
+        shown = sum(item.report is not None for item in report.results)
+        console.print(f"Showing {shown} ranked results from {report.summary.total} inspections.")
+        _render_results(report.results, report.summary)
+
+    if report.summary.failed:
+        raise typer.Exit(code=1)
+
+
+@app.command("mcp")
+def serve_mcp() -> None:
+    """Start the optional read-only MCP server over standard input and output."""
+
+    try:
+        from contribcheck.mcp_server import create_server
+    except ModuleNotFoundError as error:
+        if error.name != "mcp":
+            raise
+        typer.echo("MCP dependencies are missing. Install 'contribcheck[mcp]'.", err=True)
+        raise typer.Exit(code=1) from error
+    try:
+        server = create_server()
+    except ValueError:
+        typer.echo("Invalid GITHUB_API_URL. Check the configured GitHub API endpoint.", err=True)
+        raise typer.Exit(code=1) from None
+    server.run(transport="stdio")
 
 
 @app.command()
@@ -220,8 +295,7 @@ async def _inspect(
     base_url: str | None = None,
 ) -> InspectionReport:
     async with GitHubClient(token=token, base_url=base_url) as client:
-        resolved_actor = actor or os.getenv("GITHUB_ACTOR")
-        return await IssueAnalyzer(client).inspect(reference, actor=resolved_actor)
+        return await IssueAnalyzer(client).inspect(reference, actor=resolve_actor(actor))
 
 
 async def _batch(
@@ -232,32 +306,11 @@ async def _batch(
     base_url: str | None,
     concurrency: int,
 ) -> BatchReport:
-    resolved_actor = actor or os.getenv("GITHUB_ACTOR")
-    semaphore = asyncio.Semaphore(concurrency)
-
     async with GitHubClient(token=token, base_url=base_url) as client:
-        analyzer = IssueAnalyzer(client)
-
-        async def inspect_one(reference: str) -> BatchItem:
-            async with semaphore:
-                try:
-                    report = await analyzer.inspect(reference, actor=resolved_actor)
-                except (ContribCheckError, httpx.HTTPError, ValueError) as error:
-                    return BatchItem(reference=reference, error=str(error))
-                return BatchItem(reference=reference, report=report)
-
-        results = await asyncio.gather(*(inspect_one(reference) for reference in references))
-
-    reports = [item.report for item in results if item.report is not None]
-    summary = BatchSummary(
-        total=len(results),
-        succeeded=len(reports),
-        failed=len(results) - len(reports),
-        ready=sum(report.status == OverallStatus.READY for report in reports),
-        caution=sum(report.status == OverallStatus.CAUTION for report in reports),
-        blocked=sum(report.status == OverallStatus.BLOCKED for report in reports),
-    )
-    return BatchReport(results=results, summary=summary)
+        results = await inspect_many(
+            IssueAnalyzer(client), references, actor=actor, concurrency=concurrency
+        )
+    return BatchReport(results=results, summary=summarize(results))
 
 
 def _read_batch_references(input_file: Path) -> list[str]:
@@ -343,13 +396,13 @@ def _render_markdown(report: InspectionReport) -> str:
     return "\n".join(lines)
 
 
-def _render_batch_report(report: BatchReport) -> None:
+def _render_results(results: list[BatchItem], summary: BatchSummary) -> None:
     table = Table(show_header=True, header_style="bold", box=None, pad_edge=False)
     table.add_column("Reference")
     table.add_column("Verdict")
     table.add_column("Title")
     table.add_column("Notes")
-    for item in report.results:
+    for item in results:
         if item.report:
             report_status = item.report.status.value.upper()
             notes = (
@@ -361,14 +414,16 @@ def _render_batch_report(report: BatchReport) -> None:
                 )
                 or "No warnings or blockers."
             )
-            table.add_row(item.reference, report_status, item.report.title, notes)
+            table.add_row(Text(item.reference), report_status, Text(item.report.title), Text(notes))
         else:
-            table.add_row(item.reference, "ERROR", "", item.error or "Inspection failed.")
+            table.add_row(
+                Text(item.reference), "ERROR", "", Text(item.error or "Inspection failed.")
+            )
     console.print(table)
     console.print(
-        f"\n{report.summary.succeeded}/{report.summary.total} succeeded; "
-        f"{report.summary.ready} ready, {report.summary.caution} caution, "
-        f"{report.summary.blocked} blocked, {report.summary.failed} failed."
+        f"\n{summary.succeeded}/{summary.total} succeeded; "
+        f"{summary.ready} ready, {summary.caution} caution, "
+        f"{summary.blocked} blocked, {summary.failed} failed."
     )
 
 

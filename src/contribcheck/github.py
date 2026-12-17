@@ -75,6 +75,38 @@ class GitHubClient:
             await self._get(f"/repos/{target.full_name}/issues/{target.number}")
         )
 
+    async def list_open_issue_numbers(
+        self, repository: str, *, label: str | None, limit: int
+    ) -> list[int]:
+        """Sample recent open issues across at most three GitHub result pages."""
+
+        params: dict[str, str | int] = {
+            "state": "open",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": 100,
+        }
+        if label:
+            params["labels"] = label
+        numbers: dict[int, None] = {}
+        for page in range(1, 4):
+            rows = self._expect_object_list(
+                await self._get(f"/repos/{repository}/issues", params={**params, "page": page})
+            )
+            for row in rows:
+                # GitHub's issues endpoint also returns pull requests.
+                if "pull_request" in row or row.get("state") != "open":
+                    continue
+                number = row.get("number")
+                if type(number) is not int or number < 1:
+                    raise GitHubAPIError(502, "Invalid issue number", endpoint="repository issues")
+                numbers[number] = None
+                if len(numbers) >= limit:
+                    return list(numbers)
+            if len(rows) < 100:
+                break
+        return list(numbers)
+
     async def get_blocking_dependencies(self, target: IssueTarget) -> list[JsonObject]:
         """List issues that block the target issue."""
 

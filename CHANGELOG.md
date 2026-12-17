@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Add a local stdio MCP server with read-only tools for issue inspection and
+  repository scanning, available through the optional `mcp` extra.
+- Add a read-only `scan` command that ranks a bounded sample of open repository
+  issues using the existing readiness checks. Supports label filters, terminal
+  and JSON reports, and partial inspection failures.
+
 ### Licensing
 
 - License new source revisions under GNU Affero General Public License v3.0
