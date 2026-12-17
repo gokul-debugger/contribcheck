@@ -1,6 +1,6 @@
 """ContribCheck public package interface."""
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 from contribcheck.analyzer import IssueAnalyzer
 from contribcheck.github import GitHubClient

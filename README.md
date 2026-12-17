@@ -1,6 +1,6 @@
 # ContribCheck: GitHub Issue Readiness Checker
 
-An evidence-based CLI and API that checks whether a GitHub issue is genuinely ready for an open-source contribution.
+An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issue is genuinely ready for an open-source contribution.
 
 [![CI](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/contribcheck?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
@@ -162,7 +162,7 @@ Batch JSON uses a stable top-level object with `schema_version`, ordered `result
 
 Batch exit codes are `0` when processing completes without reaching the configured threshold, `1` when input or processing fails for at least one item, and `2` when a successful report reaches the configured `--fail-on` threshold.
 
-### Scan a Repository (Unreleased)
+### Scan a Repository
 
 Find candidate issues without collecting links first:
 
@@ -171,7 +171,7 @@ contribcheck scan owner/repository --label "good first issue" --candidates 12 --
 contribcheck scan https://github.com/owner/repository --actor your-username --json
 ```
 
-Available from a source checkout. The command inspects up to five recently
+The command inspects up to five recently
 updated open issues by default. It skips pull requests, ranks `ready` before
 `caution` before `blocked`, and preserves discovery order within each verdict.
 It uses the same checks as `inspect` and never writes to GitHub.
@@ -243,14 +243,15 @@ curl -X POST http://127.0.0.1:8000/v1/inspect \
 
 The service accepts an optional `Authorization: Bearer ...` header. It never stores the token.
 
-## MCP for Coding Clients (Unreleased)
+## MCP for Coding Clients
 
-From a source checkout, run `uv sync --extra mcp`. Add a local stdio server in
-your MCP client's settings with the following launch configuration:
+Install `contribcheck[mcp]` with `pipx` or `pip`. From a source checkout, use
+`uv sync --extra mcp` instead. Add a local stdio server in your MCP client's
+settings with the absolute path to the installed executable:
 
 ```json
 {
-  "command": "/absolute/path/to/contribcheck/.venv/bin/contribcheck",
+  "command": "/absolute/path/to/contribcheck",
   "args": ["mcp"]
 }
 ```
