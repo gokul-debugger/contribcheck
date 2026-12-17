@@ -8,6 +8,7 @@ from click import unstyle
 from pydantic import HttpUrl
 from typer.testing import CliRunner
 
+from contribcheck import __version__
 from contribcheck.cli import _batch, _read_batch_references, app
 from contribcheck.models import (
     BatchItem,
@@ -271,4 +272,4 @@ def test_version_command() -> None:
     result = runner.invoke(app, ["--version"])
 
     assert result.exit_code == 0
-    assert result.stdout.strip() == "0.1.1"
+    assert result.stdout.strip() == __version__
