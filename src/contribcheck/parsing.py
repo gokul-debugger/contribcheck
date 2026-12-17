@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from contribcheck.exceptions import InvalidIssueURLError
 from contribcheck.models import IssueTarget
 
-_SHORTHAND_RE = re.compile(
-    r"^(?P<owner>[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))"
-    r"/(?P<repo>[A-Za-z0-9_.-]+)#(?P<number>[1-9][0-9]*)$"
-)
+_REPOSITORY_PATTERN = r"(?P<owner>[A-Za-z0-9][A-Za-z0-9-]{0,38})/(?P<repo>[A-Za-z0-9_.-]+)"
+_SHORTHAND_RE = re.compile(rf"{_REPOSITORY_PATTERN}#(?P<number>[1-9][0-9]*)")
+_REPOSITORY_RE = re.compile(_REPOSITORY_PATTERN)
 
 _BASE_BRANCH_PATTERNS = (
     re.compile(r"base\s+branch\s*:\s*(?:\*\*)?`([^`]+)`", re.IGNORECASE),
@@ -19,7 +18,7 @@ _BASE_BRANCH_PATTERNS = (
 )
 
 
-def parse_issue_reference(value: str) -> IssueTarget:
+def parse_issue_reference(value: str, *, default_host: str = "github.com") -> IssueTarget:
     """Parse a GitHub issue URL or ``owner/repository#number`` shorthand."""
 
     candidate = value.strip()
@@ -29,6 +28,7 @@ def parse_issue_reference(value: str) -> IssueTarget:
             owner=shorthand.group("owner"),
             repository=shorthand.group("repo"),
             number=int(shorthand.group("number")),
+            host=default_host,
         )
 
     parsed = urlparse(candidate)
@@ -47,6 +47,29 @@ def parse_issue_reference(value: str) -> IssueTarget:
         number=int(parts[3]),
         host=parsed.netloc.casefold(),
     )
+
+
+def parse_repository_reference(value: str, *, host: str = "github.com") -> str:
+    """Return owner/repository, accepting only URLs for the configured host."""
+
+    candidate = value.strip()
+    match = _REPOSITORY_RE.fullmatch(candidate)
+    if match is None:
+        parsed = urlsplit(candidate)
+        if (
+            parsed.scheme in {"http", "https"}
+            and parsed.hostname
+            and parsed.username is None
+            and parsed.password is None
+            and not parsed.query
+            and not parsed.fragment
+        ):
+            if parsed.netloc.casefold() != host:
+                raise ValueError(f"Repository URL must use the configured GitHub host: {host}.")
+            match = _REPOSITORY_RE.fullmatch(parsed.path.removeprefix("/").removesuffix("/"))
+    if match is None or match.group("repo") in {".", ".."}:
+        raise ValueError("Use owner/repository or the root URL of a GitHub repository.")
+    return match.group()
 
 
 def extract_base_branch(body: str | None) -> str | None:

@@ -3,7 +3,12 @@ from __future__ import annotations
 import pytest
 
 from contribcheck.exceptions import InvalidIssueURLError
-from contribcheck.parsing import comment_claims_work, extract_base_branch, parse_issue_reference
+from contribcheck.parsing import (
+    comment_claims_work,
+    extract_base_branch,
+    parse_issue_reference,
+    parse_repository_reference,
+)
 
 
 @pytest.mark.parametrize(
@@ -43,6 +48,36 @@ def test_parse_issue_reference_preserves_enterprise_host() -> None:
 def test_parse_issue_reference_rejects_non_issues(reference: str) -> None:
     with pytest.raises(InvalidIssueURLError):
         parse_issue_reference(reference)
+
+
+@pytest.mark.parametrize(
+    "reference", [" owner/example.js ", "https://GITHUB.COM/owner/example.js/"]
+)
+def test_parse_repository_reference(reference: str) -> None:
+    assert parse_repository_reference(reference) == "owner/example.js"
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        "https://github.com/owner/repo/issues/1",
+        "https://user@github.com/owner/repo",
+        "https://@github.com/owner/repo",
+        "https://github.com/owner/repo?query=1",
+        "owner/repo#3",
+        "owner/..",
+    ],
+)
+def test_parse_repository_reference_rejects_non_repository_urls(reference: str) -> None:
+    with pytest.raises(ValueError, match="root URL"):
+        parse_repository_reference(reference)
+
+
+def test_parse_repository_reference_requires_configured_host() -> None:
+    reference = "https://git.example.com:8443/owner/repo"
+    assert parse_repository_reference(reference, host="git.example.com:8443") == "owner/repo"
+    with pytest.raises(ValueError, match="configured GitHub host"):
+        parse_repository_reference(reference)
 
 
 @pytest.mark.parametrize(

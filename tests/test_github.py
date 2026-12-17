@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from contribcheck import __version__
-from contribcheck.exceptions import GitHubRateLimitError
+from contribcheck.exceptions import GitHubAPIError, GitHubRateLimitError
 from contribcheck.github import API_VERSION, GitHubClient, normalize_api_base_url
 from contribcheck.models import IssueTarget
 
@@ -92,3 +92,48 @@ async def test_transient_failure_is_retried() -> None:
 
         assert client.request_count == 2
     assert issue["title"] == "Ready"
+
+
+async def test_discovery_pages_past_prs_and_deduplicates_issues() -> None:
+    pull = {"state": "open", "number": 99, "pull_request": {}}
+
+    def issue(number: int) -> dict[str, str | int]:
+        return {"state": "open", "number": number}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.path == "/repos/owner/repo/issues"
+        assert request.url.params["state"] == "open"
+        assert request.url.params["sort"] == "updated"
+        assert request.url.params["direction"] == "desc"
+        assert request.url.params["labels"] == "good first issue"
+        if request.url.params["page"] == "1":
+            return httpx.Response(200, json=[pull] * 99 + [issue(8)])
+        assert request.url.params["page"] == "2"
+        return httpx.Response(
+            200, json=[issue(8), {**issue(9), "state": "closed"}, issue(2), issue(3)]
+        )
+
+    async with GitHubClient(transport=httpx.MockTransport(handler)) as client:
+        assert await client.list_open_issue_numbers(
+            "owner/repo", label="good first issue", limit=2
+        ) == [8, 2]
+        assert client.request_count == 2
+
+
+async def test_discovery_stops_at_page_budget() -> None:
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(200, json=[{"pull_request": {}}] * 100)
+    )
+    async with GitHubClient(transport=transport) as client:
+        assert await client.list_open_issue_numbers("owner/repo", label=None, limit=5) == []
+        assert client.request_count == 3
+
+
+async def test_discovery_rejects_malformed_open_issue() -> None:
+    transport = httpx.MockTransport(
+        lambda _: httpx.Response(200, json=[{"state": "open", "number": True}])
+    )
+    async with GitHubClient(transport=transport) as client:
+        with pytest.raises(GitHubAPIError, match="Invalid issue number"):
+            await client.list_open_issue_numbers("owner/repo", label=None, limit=5)

@@ -4,6 +4,7 @@ An evidence-based CLI and API that checks whether a GitHub issue is genuinely re
 
 [![CI](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/contribcheck?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/contribcheck?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/contribcheck)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](https://www.gnu.org/licenses/agpl-3.0.html)
@@ -161,6 +162,28 @@ Batch JSON uses a stable top-level object with `schema_version`, ordered `result
 
 Batch exit codes are `0` when processing completes without reaching the configured threshold, `1` when input or processing fails for at least one item, and `2` when a successful report reaches the configured `--fail-on` threshold.
 
+### Scan a Repository (Unreleased)
+
+Find candidate issues without collecting links first:
+
+```bash
+contribcheck scan owner/repository --label "good first issue" --candidates 12 --limit 5
+contribcheck scan https://github.com/owner/repository --actor your-username --json
+```
+
+Available from a source checkout. The command inspects up to five recently
+updated open issues by default. It skips pull requests, ranks `ready` before
+`caution` before `blocked`, and preserves discovery order within each verdict.
+It uses the same checks as `inspect` and never writes to GitHub.
+
+`--candidates` sets the inspection budget (maximum 30); discovery is capped at
+three GitHub result pages. `--limit` caps displayed successful reports, while
+errors and summary counts cover the whole sample. This is a shortlist, not an
+exhaustive repository audit. Use a read-only `GITHUB_TOKEN` for larger scans.
+An empty scan exits `0`; a discovery or inspection error exits `1` without
+discarding any successful inspections. JSON results include the full evidence
+for displayed candidates.
+
 ### GitHub Enterprise Server
 
 Set the API endpoint with `GITHUB_API_URL`, or override it for one command with `--base-url`:
@@ -219,6 +242,33 @@ curl -X POST http://127.0.0.1:8000/v1/inspect \
 ```
 
 The service accepts an optional `Authorization: Bearer ...` header. It never stores the token.
+
+## MCP for Coding Clients (Unreleased)
+
+From a source checkout, run `uv sync --extra mcp`. Add a local stdio server in
+your MCP client's settings with the following launch configuration:
+
+```json
+{
+  "command": "/absolute/path/to/contribcheck/.venv/bin/contribcheck",
+  "args": ["mcp"]
+}
+```
+
+The client starts the process and connects over stdin and stdout; there is no
+MCP HTTP endpoint to deploy. The server exposes two read-only tools:
+
+| Tool | Example request |
+|---|---|
+| `check_issue_readiness` | Check `owner/repository#123` and explain what blocks it. |
+| `scan_repository` | Find a shortlist in `owner/repository` with the `good first issue` label. |
+
+Both return structured verdicts, linked evidence, and next actions when available.
+Scans inspect at most ten candidates per request. To use authenticated GitHub
+reads, provide a scoped, read-only `GITHUB_TOKEN` in the server process's
+environment, not as a tool argument or in a prompt. GitHub Enterprise Server
+uses the process's `GITHUB_API_URL`; tool callers cannot change it. Only inspect
+repositories whose issue data you are willing to share with your MCP client.
 
 ## Docker
 

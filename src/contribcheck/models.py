@@ -36,6 +36,9 @@ class OverallStatus(StrEnum):
 class IssueTarget(StrictModel):
     """Canonical coordinates for a GitHub issue."""
 
+    # Report consumers validate the serialized target, which includes its computed URL.
+    model_config = ConfigDict(json_schema_mode_override="serialization")
+
     owner: str
     repository: str
     number: int = Field(gt=0)
@@ -114,6 +117,17 @@ class BatchReport(StrictModel):
     """Machine-readable batch output with a versioned top-level shape."""
 
     schema_version: Literal[1] = 1
+    results: list[BatchItem]
+    summary: BatchSummary
+
+
+class ScanReport(StrictModel):
+    """A bounded repository sample, ranked by readiness rather than a score."""
+
+    schema_version: Literal[1] = 1
+    repository: str
+    label: str | None
+    candidate_limit: int
     results: list[BatchItem]
     summary: BatchSummary
 
