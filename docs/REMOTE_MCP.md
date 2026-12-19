@@ -22,6 +22,11 @@ continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 
 For a separate Python web service, install with `pip install '.[mcp,server]'`
 and start `uvicorn contribcheck.remote_mcp:app --host 0.0.0.0 --port $PORT`.
+The service validates the HTTP `Host` header to retain DNS-rebinding protection.
+Set `CONTRIBCHECK_MCP_ALLOWED_HOSTS` to a comma-separated list of the exact
+public hostname and its port pattern, for example
+`contribcheck-mcp.onrender.com,contribcheck-mcp.onrender.com:*`. If unset, only
+loopback hosts are allowed. Do not use a wildcard hostname for a public service.
 The repository's default Dockerfile starts the browser app instead. These
 commands describe the entry point; public-host compatibility must still be
 verified before deployment.
