@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Refresh the browser inspector with a responsive workspace and clearer
+  evidence and next-action views.
+
 ### Added
 
 - Add an opt-in GitHub Action that writes issue readiness reports to workflow

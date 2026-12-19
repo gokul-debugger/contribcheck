@@ -35,6 +35,8 @@ async def test_root_serves_web_interface() -> None:
     assert "/v1/inspect" in response.text
     assert "Authorization" not in response.text
     assert 'href="/demo"' in response.text
+    assert 'id="inspect-form"' in response.text
+    assert 'aria-label="Inspection report"' in response.text
 
 
 async def test_demo_serves_local_examples() -> None:
