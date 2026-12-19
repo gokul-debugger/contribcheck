@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from mcp import Client
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.testclient import TestClient
 
 from contribcheck import __version__
@@ -16,7 +17,7 @@ from contribcheck.models import (
     OverallStatus,
     ScanReport,
 )
-from contribcheck.remote_mcp import app
+from contribcheck.remote_mcp import _allowed_hosts, app, create_app
 
 
 def test_remote_mcp_lists_tools_over_streamable_http() -> None:
@@ -51,6 +52,48 @@ def test_remote_mcp_lists_tools_over_streamable_http() -> None:
         tools = response.json()["result"]["tools"]
         assert {tool["name"] for tool in tools} == {"check_issue_readiness", "scan_repository"}
         assert all(tool["annotations"]["readOnlyHint"] for tool in tools)
+
+
+def test_remote_mcp_allows_configured_host_and_rejects_unknown_host() -> None:
+    hostname = "contribcheck-mcp.onrender.com"
+    test_app = create_app(allowed_hosts=[hostname, f"{hostname}:*"])
+    with TestClient(test_app, base_url="https://contribcheck-mcp.onrender.com") as client:
+        response = client.post(
+            "/mcp",
+            headers={"Accept": "application/json, text/event-stream"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
+        )
+        assert response.status_code == 200
+
+    restricted_app = create_server(public_only=True).streamable_http_app(
+        stateless_http=True,
+        json_response=True,
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=["trusted.example", "trusted.example:*"]
+        ),
+    )
+    with TestClient(restricted_app, base_url="https://untrusted.example") as client:
+        response = client.post(
+            "/mcp",
+            headers={"Accept": "application/json, text/event-stream"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "ping"},
+        )
+        assert response.status_code == 421
+
+
+def test_remote_host_allowlist_defaults_to_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CONTRIBCHECK_MCP_ALLOWED_HOSTS", raising=False)
+    assert _allowed_hosts() == ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+
+
+def test_remote_host_allowlist_reads_and_deduplicates_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "CONTRIBCHECK_MCP_ALLOWED_HOSTS",
+        "mcp.example.com, mcp.example.com:*,mcp.example.com",
+    )
+    assert _allowed_hosts() == ["mcp.example.com", "mcp.example.com:*"]
 
 
 def test_registry_example_identifies_remote_transport() -> None:
