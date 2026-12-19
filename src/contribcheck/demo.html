@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContribCheck report explorer</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #101827; color: #e5edf7; }
+    main { max-width: 880px; margin: auto; padding: 32px 20px; }
+    a { color: #91baff; }
+    .muted { color: #a8b5c7; }
+    label { display: block; margin: 24px 0 8px; font-weight: 650; }
+    select, button { font: inherit; padding: 10px; border-radius: 6px; }
+    select { background: #172235; color: inherit; border: 1px solid #526783; }
+    section { margin-top: 24px; padding: 20px; background: #172235;
+      border: 1px solid #2b3b54; border-radius: 8px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 5px; font-weight: 700; }
+    .ready { background: #14532d; color: #bbf7d0; }
+    .caution { background: #713f12; color: #fef3c7; }
+    .blocked { background: #7f1d1d; color: #fecaca; }
+    li { margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 6px; border-bottom: 1px solid #2b3b54; text-align: left; }
+    @media (max-width: 520px) { th, td { overflow-wrap: anywhere; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">Back to live inspection</a>
+    <h1>Report explorer</h1>
+    <p class="muted">Explore illustrative examples. These are not live GitHub results.</p>
+    <label for="scenario">Choose a scenario</label>
+    <select id="scenario">
+      <option value="ready">Ready to investigate</option>
+      <option value="caution">Needs clarification</option>
+      <option value="blocked">Blocked by a dependency</option>
+    </select>
+    <section aria-live="polite">
+      <span id="verdict" class="badge"></span>
+      <h2 id="title"></h2>
+      <table>
+        <thead><tr><th>Check</th><th>Finding</th></tr></thead>
+        <tbody id="checks"></tbody>
+      </table>
+      <h3>Next actions</h3>
+      <ul id="actions"></ul>
+    </section>
+  </main>
+  <script>
+    const examples = {
+      ready: {
+        title: "Improve the command help",
+        checks: [["Dependencies", "No open blockers."], ["Assignment", "Unassigned."]],
+        actions: ["Read the contribution guide.", "Share a short implementation plan."]
+      },
+      caution: {
+        title: "Clarify the export format",
+        checks: [["Scope", "Expected output needs clarification."],
+          ["Competing PRs", "No linked open pull requests."]],
+        actions: ["Ask the maintainer to clarify the expected format."]
+      },
+      blocked: {
+        title: "Add a new report view",
+        checks: [["Dependencies", "A prerequisite issue remains open."],
+          ["Assignment", "Assigned to the requested contributor."]],
+        actions: ["Wait for the prerequisite to close."]
+      }
+    };
+    const select = document.querySelector("#scenario");
+    function render() {
+      const example = examples[select.value];
+      const badge = document.querySelector("#verdict");
+      badge.className = "badge " + select.value;
+      badge.textContent = select.value.toUpperCase();
+      document.querySelector("#title").textContent = example.title;
+      const checks = document.querySelector("#checks");
+      checks.replaceChildren();
+      for (const [name, finding] of example.checks) {
+        const row = document.createElement("tr");
+        for (const value of [name, finding]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        checks.append(row);
+      }
+      const actions = document.querySelector("#actions");
+      actions.replaceChildren();
+      for (const action of example.actions) {
+        const item = document.createElement("li");
+        item.textContent = action;
+        actions.append(item);
+      }
+    }
+    select.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

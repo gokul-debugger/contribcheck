@@ -255,6 +255,9 @@ For an editable source checkout, use `pip install -e '.[server]'` instead.
 
 Open `http://127.0.0.1:8000/` for the browser interface or `http://127.0.0.1:8000/docs` for the interactive API documentation. The browser interface sends only the issue reference and optional actor to the local API. It does not accept, store, or log GitHub tokens.
 
+Visit `http://127.0.0.1:8000/demo` to explore illustrative reports without
+making a live GitHub request.
+
 ![ContribCheck web interface](https://raw.githubusercontent.com/gokul-debugger/contribcheck/main/docs/contribcheck-ui.png)
 
 Call the API directly:
@@ -292,11 +295,47 @@ MCP HTTP endpoint to deploy. The server exposes two read-only tools:
 | `scan_repository` | Find a shortlist in `owner/repository` with the `good first issue` label. |
 
 Both return structured verdicts, linked evidence, and next actions when available.
+See the [VS Code and Cursor setup examples](docs/MCP_CLIENTS.md).
 Scans inspect at most ten candidates per request. To use authenticated GitHub
 reads, provide a scoped, read-only `GITHUB_TOKEN` in the server process's
 environment, not as a tool argument or in a prompt. GitHub Enterprise Server
 uses the process's `GITHUB_API_URL`; tool callers cannot change it. Only inspect
 repositories whose issue data you are willing to share with your MCP client.
+
+## GitHub Action
+
+The opt-in composite Action writes an inspection to the workflow summary. It
+does not comment on issues or change repository state. Use a revision of this
+repository that includes `action.yml` in place of `<ref>`:
+
+```yaml
+name: Issue readiness
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: read
+  issues: read
+jobs:
+  inspect:
+    if: github.event.label.name == 'good first issue'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: gokul-debugger/contribcheck@<ref>
+        with:
+          reference: ${{ github.event.issue.html_url }}
+          token: ${{ github.token }}
+```
+
+The optional `actor` input identifies the contributor to check. If omitted,
+the CLI uses the workflow's `GITHUB_ACTOR` when available. A failed inspection
+fails the step; a blocked verdict is reported in the summary without failing it.
+
+## Feedback
+
+Share a reproducible experience through the
+[feedback form](https://github.com/gokul-debugger/contribcheck/issues/new?template=feedback.yml).
+Include the interface, version and what you expected to see.
 
 ## Docker
 

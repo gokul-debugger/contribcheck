@@ -72,7 +72,10 @@ packages = ["src/contribcheck"]
 include = [
   "src/contribcheck",
   "tests",
+  "action.yml",
+  "scripts/action-report.sh",
   "docs/RELEASING.md",
+  "docs/MCP_CLIENTS.md",
   "CHANGELOG.md",
   "README.md",
   "LICENSE",
