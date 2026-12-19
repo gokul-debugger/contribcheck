@@ -10,6 +10,9 @@ An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issu
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](https://www.gnu.org/licenses/agpl-3.0.html)
 [![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25127566-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25127566)
 
+**[Open the live ContribCheck app](https://contribcheck.onrender.com)** ·
+[Explore sample reports](https://contribcheck.onrender.com/demo)
+
 ContribCheck identifies blockers that issue-discovery lists often miss: dependency issues, missing base branches, existing assignments, comment claims, competing pull requests, unhealthy default-branch CI, and missing contribution guidance.
 
 It does not predict whether a maintainer will merge a pull request. Every result is linked to observable GitHub state, and signals that cannot be verified are reported as `unknown` instead of silently passing.
@@ -258,7 +261,18 @@ Open `http://127.0.0.1:8000/` for the browser interface or `http://127.0.0.1:800
 Visit `http://127.0.0.1:8000/demo` to explore illustrative reports without
 making a live GitHub request.
 
-![ContribCheck web interface](https://raw.githubusercontent.com/gokul-debugger/contribcheck/main/docs/contribcheck-ui.png)
+### Browser interface
+
+**Redesigned inspector**
+
+![Redesigned ContribCheck inspector with an illustrative report](docs/contribcheck-inspector.jpg)
+
+<details>
+<summary>Previous browser interface</summary>
+
+![Previous ContribCheck browser interface](docs/contribcheck-ui.png)
+
+</details>
 
 Call the API directly:
 

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ContribCheck | Issue inspector</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: #20332f;
+      background: #f4f6f4;
+      --ink: #20332f;
+      --muted: #52665f;
+      --line: #d9e2dd;
+      --accent: #17664f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #17664f; text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #68a992; outline-offset: 3px;
+    }
+    header { background: #fff; border-bottom: 1px solid var(--line); }
+    .bar, main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .bar { min-height: 68px; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; padding: 12px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink);
+      font-weight: 750; font-size: 20px; text-decoration: none; }
+    .mark { width: 36px; height: 36px; display: grid; place-items: center;
+      background: #174e3e; color: white; border-radius: 9px; }
+    .mark svg { width: 22px; height: 22px; }
+    nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    nav a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 600; }
+    nav a[aria-current] { color: var(--accent); }
+    nav a:hover, a:hover { text-decoration: underline; }
+    main { padding: 40px 0 56px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 36px; line-height: 1.15; }
+    h2 { font-size: 22px; line-height: 1.3; }
+    h3 { font-size: 16px; }
+    .intro { margin: 9px 0 28px; color: var(--muted); line-height: 1.5; }
+    .workspace { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 20px; align-items: start; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      padding: 22px; min-width: 0; }
+    .subtle { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    form { display: grid; gap: 17px; margin-top: 22px; }
+    label { display: grid; gap: 7px; font-size: 14px; font-weight: 650; }
+    input { width: 100%; min-width: 0; padding: 11px 12px; color: var(--ink);
+      background: #fff; border: 1px solid #b9c9c0; border-radius: 7px; }
+    input::placeholder { color: #667971; }
+    button { border: 0; border-radius: 7px; cursor: pointer; font-weight: 700; }
+    .primary { padding: 12px 16px; background: var(--accent); color: white; }
+    .primary:hover { background: #11513e; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .aside { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; }
+    .aside a { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 650; }
+    #status:empty { display: none; }
+    #status { font-size: 14px; line-height: 1.5; color: var(--muted); }
+    #status.error { color: #a12e2b; }
+    .report-top { display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; }
+    .kicker { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
+    .badge { display: inline-block; border-radius: 5px; padding: 5px 9px;
+      font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .ready, .pass { background: #dff3e8; color: #185a3f; }
+    .caution, .warning { background: #fff0d5; color: #754710; }
+    .blocked, .failure { background: #fce4e0; color: #90332a; }
+    .unknown, .info { background: #e8edf0; color: #425662; }
+    #issue-link { display: inline-block; margin-top: 8px; overflow-wrap: anywhere; font-size: 14px; }
+    .section-label { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px;
+      margin-bottom: 10px; }
+    .checks { display: grid; }
+    .check { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px;
+      border-bottom: 1px solid var(--line); padding: 12px 0; align-items: start; }
+    .check p { margin-top: 3px; }
+    .evidence { grid-column: 1 / -1; font-size: 13px; overflow-wrap: anywhere; }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin: 6px 0; line-height: 1.5; }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      main { padding-top: 26px; }
+      .panel { padding: 18px; }
+      nav { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 6 2 2 4-4m3 3h9M3 14l2 2 4-4m3 3h9M12 21h9"/>
+          </svg>
+        </span>
+        ContribCheck
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/" aria-current="page">Inspector</a>
+        <a href="/demo">Report explorer</a>
+        <a href="/docs">API docs</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Issue inspector</h1>
+    <p class="intro">Review the evidence before starting an open-source contribution.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="inspect-title">
+        <h2 id="inspect-title">Inspect an issue</h2>
+        <form id="inspect-form">
+          <label for="reference">Issue URL or reference
+            <input id="reference" name="reference" required
+                   placeholder="owner/repository#123" autocomplete="off">
+          </label>
+          <label for="actor">GitHub username <span class="subtle">Optional</span>
+            <input id="actor" name="actor" placeholder="your-username" autocomplete="off">
+          </label>
+          <button id="submit" class="primary" type="submit">Run inspection</button>
+          <div id="status" role="status" aria-live="polite"></div>
+        </form>
+        <div class="aside">
+          <p class="subtle">Explore example verdicts without making a live request.</p>
+          <a href="/demo">Open report explorer</a>
+        </div>
+      </section>
+      <section class="panel" id="result" aria-live="polite" aria-label="Inspection report"></section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#inspect-form");
+    const button = document.querySelector("#submit");
+    const status = document.querySelector("#status");
+    const result = document.querySelector("#result");
+
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function renderReport(report, sample = false) {
+      result.replaceChildren();
+      const top = node("div", "", "report-top");
+      const heading = node("div", "");
+      heading.append(node("p", sample ? "EXAMPLE REPORT" : "INSPECTION REPORT", "kicker"));
+      heading.append(node("h2", report.title));
+      top.append(heading, node("span", report.status.toUpperCase(), "badge " + report.status));
+      result.append(top);
+      if (report.target) {
+        const link = node("a", report.target.url);
+        link.href = report.target.url;
+        link.id = "issue-link";
+        result.append(link);
+      } else {
+        result.append(node("p", "Illustrative report, not a live GitHub result.", "subtle"));
+      }
+      result.append(node("h3", "Evidence checks", "section-label"));
+      const checks = node("div", "", "checks");
+      for (const check of report.checks) {
+        const row = node("div", "", "check");
+        const detail = node("div", "");
+        detail.append(node("strong", check.title), node("p", check.summary, "subtle"));
+        row.append(detail, node("span", check.status.toUpperCase(), "badge " + check.status));
+        for (const evidence of check.evidence || []) {
+          const item = node(evidence.url ? "a" : "span", evidence.text, "evidence");
+          if (evidence.url) item.href = evidence.url;
+          row.append(item);
+        }
+        checks.append(row);
+      }
+      result.append(checks, node("h3", "Next actions", "section-label"));
+      const actions = node("ul", "");
+      for (const action of report.next_actions) actions.append(node("li", action));
+      result.append(actions);
+    }
+
+    renderReport({
+      title: "Improve command help",
+      status: "ready",
+      checks: [
+        {title: "Dependencies", status: "pass", summary: "No open blockers reported."},
+        {title: "Assignment", status: "pass", summary: "The issue is unassigned."},
+        {title: "Competing PRs", status: "pass", summary: "No linked open pull requests found."}
+      ],
+      next_actions: ["Read the contribution guide.", "Share a short implementation plan."]
+    }, true);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.className = "";
+      status.textContent = "Inspecting issue...";
+      try {
+        const response = await fetch("/v1/inspect", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            url: document.querySelector("#reference").value.trim(),
+            actor: document.querySelector("#actor").value.trim() || null
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Inspection failed.");
+        renderReport(data);
+        status.textContent = "Inspection complete.";
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error instanceof Error ? error.message : "Inspection failed.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
