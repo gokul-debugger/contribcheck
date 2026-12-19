@@ -16,7 +16,7 @@ from pydantic import Field
 from contribcheck import __version__
 from contribcheck.analyzer import IssueAnalyzer
 from contribcheck.exceptions import GitHubAPIError, GitHubRateLimitError
-from contribcheck.github import GitHubClient
+from contribcheck.github import DEFAULT_API_URL, GitHubClient
 from contribcheck.models import InspectionReport, ScanReport
 from contribcheck.parsing import parse_issue_reference, parse_repository_reference
 from contribcheck.workflows import api_coordinates, resolve_actor
@@ -25,10 +25,12 @@ from contribcheck.workflows import scan_repository as run_scan
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=True)
 
 
-def create_server() -> MCPServer[None]:
+def create_server(*, public_only: bool = False) -> MCPServer[None]:
     """Build the server with a process-configured GitHub endpoint."""
 
-    endpoint, host = api_coordinates(None)
+    endpoint, host = api_coordinates(DEFAULT_API_URL if public_only else None)
+    # A shared endpoint must not use credentials from the hosting environment.
+    token = "" if public_only else None
     # Keep parallel client calls from multiplying the scan's API concurrency.
     gate = asyncio.Semaphore(1)
     server: MCPServer[None] = MCPServer(
@@ -57,7 +59,7 @@ def create_server() -> MCPServer[None]:
             raise ToolError(f"Issue URL must use the configured GitHub host: {host}.")
 
         with _github_errors():
-            async with gate, GitHubClient(base_url=endpoint) as client:
+            async with gate, GitHubClient(token=token, base_url=endpoint) as client:
                 return await IssueAnalyzer(client).inspect(target.url, actor=resolve_actor(actor))
 
     @server.tool(title="Scan open issues", annotations=READ_ONLY)
@@ -85,6 +87,7 @@ def create_server() -> MCPServer[None]:
                     candidates=candidates,
                     limit=limit,
                     actor=actor,
+                    token=token,
                     base_url=endpoint,
                 )
 

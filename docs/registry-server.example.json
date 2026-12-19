@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gokul-debugger/contribcheck",
+  "title": "ContribCheck",
+  "description": "Check GitHub issue readiness and shortlist open-source contribution opportunities.",
+  "version": "0.1.3",
+  "repository": {
+    "url": "https://github.com/gokul-debugger/contribcheck",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  ]
+}
