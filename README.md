@@ -310,11 +310,28 @@ MCP HTTP endpoint to deploy. The server exposes two read-only tools:
 
 Both return structured verdicts, linked evidence, and next actions when available.
 See the [VS Code and Cursor setup examples](docs/MCP_CLIENTS.md).
-For the separately hosted HTTP entry point and registry preparation, see
-[Remote MCP](docs/REMOTE_MCP.md). The public MCP endpoint is not listed in a
-registry. Local scans inspect at most ten candidates; the shared remote service
-caps scans at three and applies process-wide call limits and a short result
-cache. Local stdio uses `GITHUB_TOKEN` and `GITHUB_API_URL` from its own process.
+For deployment details, see [Remote MCP](docs/REMOTE_MCP.md).
+
+### Hosted Streamable HTTP
+
+ContribCheck is also available as a hosted MCP server:
+
+- Endpoint: `https://contribcheck-mcp.onrender.com/mcp`
+- Registry name: `io.github.gokul-debugger/contribcheck`
+- [Find ContribCheck in the MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gokul-debugger%2Fcontribcheck)
+
+Add the endpoint to a compatible client using the Streamable HTTP transport.
+For a new Codex setup:
+
+```bash
+codex mcp add contribcheck --url https://contribcheck-mcp.onrender.com/mcp
+```
+
+The Registry listing helps people discover the server; each client still needs
+to connect it. The hosted service keeps its GitHub token server-side. Local
+stdio uses `GITHUB_TOKEN` and `GITHUB_API_URL` from its own process. Local stdio
+MCP scans accept at most ten candidates; the shared remote service caps scans
+at three and applies process-wide call limits and a short result cache.
 The public remote service instead requires the hosting secret
 `CONTRIBCHECK_MCP_GITHUB_TOKEN`, uses GitHub.com, and ignores environment actor
 defaults. Never send a token as a tool argument or in a prompt. Only inspect
