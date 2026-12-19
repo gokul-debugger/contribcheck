@@ -20,7 +20,20 @@ Connect a compatible client to `http://127.0.0.1:8000/mcp`. The tools are
 `check_issue_readiness` and `scan_repository`. Existing stdio installations
 continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 
-## Hosting and discovery
+## Hosted service and Registry listing
+
+The deployed Streamable HTTP endpoint is
+[`https://contribcheck-mcp.onrender.com/mcp`](https://contribcheck-mcp.onrender.com/mcp).
+It is listed in the MCP Registry as
+`io.github.gokul-debugger/contribcheck`, version `0.1.2`:
+[view the Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gokul-debugger%2Fcontribcheck).
+
+The Registry listing supports discovery; it does not automatically configure
+every AI client. Users still need to connect the endpoint in a compatible
+client. The hosted Render free instance may spin down when idle, delaying its
+first request after inactivity.
+
+## Self-hosting
 
 For a separate Python web service, install with `pip install '.[mcp,server]'`
 and start `uvicorn contribcheck.remote_mcp:app --host 0.0.0.0 --port $PORT`.
@@ -53,29 +66,26 @@ rate-limit store before scaling to multiple service processes. GitHub can still
 impose its own rate limits, and a quota error requires waiting for the
 server-side token's quota to reset.
 
-Verify the deployed URL with
-an MCP client, including tool discovery and successful calls to both tools,
-before listing it. The example URL in
-[registry-server.example.json](registry-server.example.json) is a proposed
-address, not a confirmed live endpoint. Replace it with the verified HTTPS URL
-and align the version with the deployed release before publishing `server.json`.
-
-The registry listing is a discovery mechanism, not automatic installation in
-every AI client. Users still choose to connect it. See the
+The hosted endpoint and the manifest in
+[registry-server.example.json](registry-server.example.json) have been verified;
+the current Registry listing is version `0.1.2`. Before publishing a future
+version, verify initialization, tool discovery, and successful calls to both
+tools, then update and validate the manifest against that deployment. See the
 [MCP Registry remote server guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx)
-for publishing requirements.
+for publishing requirements and the Registry's current preview status.
 
-## Connect after deployment
+## Connect a client
 
-For Codex, substitute the verified URL:
+For Codex, add the hosted service with:
 
 ```bash
-codex mcp add contribcheck --url https://YOUR_HOST/mcp
+codex mcp add contribcheck --url https://contribcheck-mcp.onrender.com/mcp
 codex mcp list
 ```
 
-For other clients, add a Streamable HTTP server using their MCP settings and
-the same verified URL. Ask the client to check an issue before beginning work.
+For other clients, add a Streamable HTTP server with the endpoint above. Local
+stdio setup examples are in [MCP client setup](MCP_CLIENTS.md). Ask the client
+to check an issue before beginning work.
 
 The reusable [ContribCheck skill](../skills/contribcheck/SKILL.md) describes
 when to call the tools. Install it according to your agent's skill support;
