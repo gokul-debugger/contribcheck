@@ -261,7 +261,18 @@ Open `http://127.0.0.1:8000/` for the browser interface or `http://127.0.0.1:800
 Visit `http://127.0.0.1:8000/demo` to explore illustrative reports without
 making a live GitHub request.
 
-![ContribCheck web interface](https://raw.githubusercontent.com/gokul-debugger/contribcheck/main/docs/contribcheck-ui.png)
+### Browser interface
+
+**Redesigned inspector**
+
+![Redesigned ContribCheck inspector with an illustrative report](docs/contribcheck-inspector.jpg)
+
+<details>
+<summary>Previous browser interface</summary>
+
+![Previous ContribCheck browser interface](docs/contribcheck-ui.png)
+
+</details>
 
 Call the API directly:
 
