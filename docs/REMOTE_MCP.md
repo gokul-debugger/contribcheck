@@ -20,7 +20,13 @@ continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 
 ## Hosting and discovery
 
-Deploy the HTTP entry point as a separate service. Verify the deployed URL with
+For a separate Python web service, install with `pip install '.[mcp,server]'`
+and start `uvicorn contribcheck.remote_mcp:app --host 0.0.0.0 --port $PORT`.
+The repository's default Dockerfile starts the browser app instead. These
+commands describe the entry point; public-host compatibility must still be
+verified before deployment.
+
+Verify the deployed URL with
 an MCP client, including tool discovery and a real public issue inspection,
 before listing it. The example URL in
 [registry-server.example.json](registry-server.example.json) is a proposed

@@ -7,7 +7,15 @@ import pytest
 from mcp import Client
 from starlette.testclient import TestClient
 
+from contribcheck import __version__
 from contribcheck.mcp_server import create_server
+from contribcheck.models import (
+    BatchSummary,
+    InspectionReport,
+    IssueTarget,
+    OverallStatus,
+    ScanReport,
+)
 from contribcheck.remote_mcp import app
 
 
@@ -16,7 +24,10 @@ def test_remote_mcp_lists_tools_over_streamable_http() -> None:
         "Accept": "application/json, text/event-stream",
         "MCP-Protocol-Version": "2025-11-25",
     }
-    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
+    test_app = create_server(public_only=True).streamable_http_app(
+        stateless_http=True, json_response=True
+    )
+    with TestClient(test_app, base_url="http://127.0.0.1:8000") as client:
         response = client.post(
             "/mcp",
             headers=headers,
@@ -47,6 +58,55 @@ def test_registry_example_identifies_remote_transport() -> None:
     assert manifest["name"] == "io.github.gokul-debugger/contribcheck"
     assert manifest["remotes"][0]["type"] == "streamable-http"
     assert manifest["remotes"][0]["url"].startswith("https://")
+    assert manifest["version"] == __version__
+
+
+def test_remote_http_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    report = InspectionReport(
+        target=IssueTarget(owner="owner", repository="repo", number=7),
+        title="Example issue",
+        status=OverallStatus.READY,
+        checks=[],
+        next_actions=["Read the issue discussion"],
+    )
+
+    async def inspect(*args: object, **kwargs: object) -> InspectionReport:
+        return report
+
+    async def scan(*args: object, **kwargs: object) -> ScanReport:
+        return ScanReport(
+            repository="https://github.com/owner/repo",
+            label=None,
+            candidate_limit=5,
+            results=[],
+            summary=BatchSummary(total=0, succeeded=0, failed=0, ready=0, caution=0, blocked=0),
+        )
+
+    monkeypatch.setattr("contribcheck.mcp_server.IssueAnalyzer.inspect", inspect)
+    monkeypatch.setattr("contribcheck.mcp_server.run_scan", scan)
+    headers = {
+        "Accept": "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2025-11-25",
+    }
+    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
+        for name, arguments, expected in (
+            ("check_issue_readiness", {"reference": "owner/repo#7"}, "title"),
+            ("scan_repository", {"repository": "owner/repo"}, "summary"),
+        ):
+            response = client.post(
+                "/mcp",
+                headers=headers,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {"name": name, "arguments": arguments},
+                },
+            )
+            assert response.status_code == 200
+            result = response.json()["result"]
+            assert not result.get("isError", False)
+            assert expected in result["structuredContent"]
 
 
 async def test_public_server_uses_public_github_without_environment_credentials(
