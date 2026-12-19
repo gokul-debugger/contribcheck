@@ -1,0 +1,31 @@
+name: ContribCheck feedback
+description: Share an experience or suggest an improvement.
+title: 'Feedback: '
+body:
+  - type: markdown
+    attributes:
+      value: Describe your experience without including tokens or private issue data.
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options:
+        - CLI
+        - Browser
+        - MCP
+        - GitHub Action
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened?
+      description: What did you expect, and what would make the result more useful?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g. 0.1.2

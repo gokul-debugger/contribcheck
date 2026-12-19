@@ -34,6 +34,17 @@ async def test_root_serves_web_interface() -> None:
     assert "ContribCheck" in response.text
     assert "/v1/inspect" in response.text
     assert "Authorization" not in response.text
+    assert 'href="/demo"' in response.text
+
+
+async def test_demo_serves_local_examples() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/demo")
+
+    assert response.status_code == 200
+    assert "not live GitHub results" in response.text
+    for scenario in ("ready", "caution", "blocked"):
+        assert f'value="{scenario}"' in response.text
 
 
 async def test_inspect_endpoint_returns_typed_report(

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add an opt-in GitHub Action that writes issue readiness reports to workflow
+  summaries.
+- Add an illustrative browser report explorer and a user feedback issue form.
+- Add MCP setup examples for VS Code and Cursor.
+
 ## 0.1.2 - 2026-12-17
 
 ### Added

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from importlib.resources import files
 from typing import Annotated
 
 import httpx
@@ -76,6 +77,7 @@ WEB_PAGE = """<!doctype html>
   <main>
     <h1>ContribCheck</h1>
     <p class="muted">Evidence-based preflight checks for open-source GitHub issues.</p>
+    <p><a href="/demo">Explore a sample report</a></p>
     <form id="inspect-form">
       <label for="reference">Issue reference
         <input id="reference" name="reference" required
@@ -187,6 +189,13 @@ async def root() -> HTMLResponse:
     """Serve the lightweight browser inspection interface."""
 
     return HTMLResponse(WEB_PAGE)
+
+
+@app.get("/demo", response_class=HTMLResponse, include_in_schema=False)
+async def demo() -> HTMLResponse:
+    """Serve illustrative reports without making GitHub requests."""
+
+    return HTMLResponse(files("contribcheck").joinpath("demo.html").read_text(encoding="utf-8"))
 
 
 @app.get("/health")
