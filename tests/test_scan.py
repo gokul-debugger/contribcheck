@@ -9,9 +9,17 @@ from typer.testing import CliRunner
 
 from contribcheck.cli import app
 from contribcheck.github import GitHubClient
+from contribcheck.workflows import resolve_actor
 
 runner = CliRunner()
 ROOT = "/repos/owner/repo"
+
+
+def test_actor_environment_fallback_can_be_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_ACTOR", "deployment-account")
+    assert resolve_actor(None) == "deployment-account"
+    assert resolve_actor("explicit-user", use_environment=False) == "explicit-user"
+    assert resolve_actor(None, use_environment=False) is None
 
 
 def _mock_github(

@@ -310,12 +310,14 @@ MCP HTTP endpoint to deploy. The server exposes two read-only tools:
 
 Both return structured verdicts, linked evidence, and next actions when available.
 See the [VS Code and Cursor setup examples](docs/MCP_CLIENTS.md).
-For the separate HTTP entry point and registry preparation, see
-[Remote MCP](docs/REMOTE_MCP.md). A public remote endpoint is not yet listed.
-Scans inspect at most ten candidates per request. To use authenticated GitHub
-reads, provide a scoped, read-only `GITHUB_TOKEN` in the server process's
-environment, not as a tool argument or in a prompt. GitHub Enterprise Server
-uses the process's `GITHUB_API_URL`; tool callers cannot change it. Only inspect
+For the separately hosted HTTP entry point and registry preparation, see
+[Remote MCP](docs/REMOTE_MCP.md). The public MCP endpoint is not listed in a
+registry. Local scans inspect at most ten candidates; the shared remote service
+caps scans at three and applies process-wide call limits and a short result
+cache. Local stdio uses `GITHUB_TOKEN` and `GITHUB_API_URL` from its own process.
+The public remote service instead requires the hosting secret
+`CONTRIBCHECK_MCP_GITHUB_TOKEN`, uses GitHub.com, and ignores environment actor
+defaults. Never send a token as a tool argument or in a prompt. Only inspect
 repositories whose issue data you are willing to share with your MCP client.
 
 ## GitHub Action
