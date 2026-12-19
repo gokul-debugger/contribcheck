@@ -14,9 +14,34 @@ ContribCheck identifies blockers that issue-discovery lists often miss: dependen
 
 It does not predict whether a maintainer will merge a pull request. Every result is linked to observable GitHub state, and signals that cannot be verified are reported as `unknown` instead of silently passing.
 
+## Quick Start
+
+Install with Python 3.11 or newer, then inspect an issue:
+
+```bash
+pipx install contribcheck
+contribcheck inspect owner/repository#123 --actor your-username
+```
+
+Replace the example reference and username with the issue and GitHub account
+you want to check. Review the linked evidence and next actions before starting
+work. Results reflect the GitHub state at the time of the check.
+
+Choose another interface if needed:
+
+| Interface | Install and launch |
+|---|---|
+| Browser | `pipx install 'contribcheck[server]'` then `contribcheck serve` |
+| MCP client | `pipx install 'contribcheck[mcp]'` then configure the client to run `contribcheck mcp` |
+
+If ContribCheck is already installed with pipx, use `pipx inject contribcheck`
+with the required extra, for example `pipx inject contribcheck 'contribcheck[mcp]'`.
+See the interface sections below for configuration details.
+
 ## Real-World Example
 
-Two open issues from the same repository can look equally available while having very different readiness states.
+These example reports are snapshots, not live verdicts. Issue state, assignments
+and CI can change; run the commands again to see current evidence.
 
 ### Blocked by a prerequisite
 
@@ -219,12 +244,14 @@ asyncio.run(main())
 
 ## HTTP API
 
-Install server dependencies and start FastAPI:
+Install server dependencies from PyPI and start FastAPI:
 
 ```bash
-pip install -e '.[server]'
+pip install 'contribcheck[server]'
 contribcheck serve
 ```
+
+For an editable source checkout, use `pip install -e '.[server]'` instead.
 
 Open `http://127.0.0.1:8000/` for the browser interface or `http://127.0.0.1:8000/docs` for the interactive API documentation. The browser interface sends only the issue reference and optional actor to the local API. It does not accept, store, or log GitHub tokens.
 
