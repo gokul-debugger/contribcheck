@@ -5,10 +5,11 @@ import sys
 import httpx
 import pytest
 from mcp import Client, StdioServerParameters
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import TextContent
 
 from contribcheck.github import GitHubClient
-from contribcheck.mcp_server import create_server
+from contribcheck.mcp_server import _ToolCallLimiter, create_server
 
 
 async def test_stdio_discovers_read_only_tools_and_rejects_other_hosts() -> None:
@@ -116,3 +117,29 @@ async def test_scan_tool_rejects_out_of_budget_requests() -> None:
             "scan_repository", {"repository": "owner/repo", "candidates": 11}
         )
         assert result.is_error
+
+
+def test_tool_call_limiter_enforces_minute_and_hour_windows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from contribcheck import mcp_server
+
+    moments = iter([0.0, 61.0, 62.0])
+    monkeypatch.setattr(mcp_server, "monotonic", lambda: next(moments))
+    limiter = _ToolCallLimiter(per_minute=2, per_hour=2)
+    limiter.acquire()
+    limiter.acquire()
+    with pytest.raises(ToolError, match="hourly limit"):
+        limiter.acquire()
+
+
+def test_tool_call_limiter_enforces_minute_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    from contribcheck import mcp_server
+
+    moments = iter([0.0, 1.0, 2.0])
+    monkeypatch.setattr(mcp_server, "monotonic", lambda: next(moments))
+    limiter = _ToolCallLimiter(per_minute=2, per_hour=10)
+    limiter.acquire()
+    limiter.acquire()
+    with pytest.raises(ToolError, match="Remote MCP limit"):
+        limiter.acquire()

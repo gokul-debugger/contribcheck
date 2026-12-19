@@ -25,8 +25,8 @@ def api_coordinates(base_url: str | None) -> tuple[str, str]:
     return endpoint, "github.com" if host == "api.github.com" else host
 
 
-def resolve_actor(actor: str | None) -> str | None:
-    return actor or os.getenv("GITHUB_ACTOR")
+def resolve_actor(actor: str | None, *, use_environment: bool = True) -> str | None:
+    return actor or (os.getenv("GITHUB_ACTOR") if use_environment else None)
 
 
 async def scan_repository(
@@ -38,6 +38,7 @@ async def scan_repository(
     actor: str | None,
     token: str | None = None,
     base_url: str | None = None,
+    use_environment_actor: bool = True,
 ) -> ScanReport:
     """Inspect a bounded sample and rank successful reports by readiness."""
 
@@ -48,7 +49,13 @@ async def scan_repository(
     async with GitHubClient(token=token, base_url=endpoint) as client:
         numbers = await client.list_open_issue_numbers(name, label=label, limit=candidates)
         references = [f"{repository_url}/issues/{number}" for number in numbers]
-        results = await inspect_many(IssueAnalyzer(client), references, actor=actor, concurrency=2)
+        results = await inspect_many(
+            IssueAnalyzer(client),
+            references,
+            actor=actor,
+            concurrency=2,
+            use_environment_actor=use_environment_actor,
+        )
 
     ranked: list[BatchItem] = []
     for status in (OverallStatus.READY, OverallStatus.CAUTION, OverallStatus.BLOCKED):
@@ -63,11 +70,16 @@ async def scan_repository(
 
 
 async def inspect_many(
-    analyzer: IssueAnalyzer, references: list[str], *, actor: str | None, concurrency: int
+    analyzer: IssueAnalyzer,
+    references: list[str],
+    *,
+    actor: str | None,
+    concurrency: int,
+    use_environment_actor: bool = True,
 ) -> list[BatchItem]:
     """Inspect concurrently while retaining input order and per-item failures."""
 
-    resolved_actor = resolve_actor(actor)
+    resolved_actor = resolve_actor(actor, use_environment=use_environment_actor)
     semaphore = asyncio.Semaphore(concurrency)
 
     async def inspect_one(reference: str) -> BatchItem:

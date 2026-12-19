@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from mcp import Client
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import TextContent
 from starlette.testclient import TestClient
 
 from contribcheck import __version__
@@ -17,7 +18,7 @@ from contribcheck.models import (
     OverallStatus,
     ScanReport,
 )
-from contribcheck.remote_mcp import _allowed_hosts, app, create_app
+from contribcheck.remote_mcp import _allowed_hosts, create_app
 
 
 def test_remote_mcp_lists_tools_over_streamable_http() -> None:
@@ -52,6 +53,8 @@ def test_remote_mcp_lists_tools_over_streamable_http() -> None:
         tools = response.json()["result"]["tools"]
         assert {tool["name"] for tool in tools} == {"check_issue_readiness", "scan_repository"}
         assert all(tool["annotations"]["readOnlyHint"] for tool in tools)
+        scan = next(tool for tool in tools if tool["name"] == "scan_repository")
+        assert scan["inputSchema"]["properties"]["candidates"]["maximum"] == 3
 
 
 def test_remote_mcp_allows_configured_host_and_rejects_unknown_host() -> None:
@@ -105,6 +108,7 @@ def test_registry_example_identifies_remote_transport() -> None:
 
 
 def test_remote_http_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CONTRIBCHECK_MCP_GITHUB_TOKEN", "test-read-token")
     report = InspectionReport(
         target=IssueTarget(owner="owner", repository="repo", number=7),
         title="Example issue",
@@ -120,7 +124,7 @@ def test_remote_http_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
         return ScanReport(
             repository="https://github.com/owner/repo",
             label=None,
-            candidate_limit=5,
+            candidate_limit=3,
             results=[],
             summary=BatchSummary(total=0, succeeded=0, failed=0, ready=0, caution=0, blocked=0),
         )
@@ -131,7 +135,7 @@ def test_remote_http_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
         "Accept": "application/json, text/event-stream",
         "MCP-Protocol-Version": "2025-11-25",
     }
-    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as client:
         for name, arguments, expected in (
             ("check_issue_readiness", {"reference": "owner/repo#7"}, "title"),
             ("scan_repository", {"repository": "owner/repo"}, "summary"),
@@ -152,30 +156,88 @@ def test_remote_http_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
             assert expected in result["structuredContent"]
 
 
-async def test_public_server_uses_public_github_without_environment_credentials(
+async def test_public_server_uses_server_token_and_ignores_environment_actor(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("GITHUB_TOKEN", "example-token")
     monkeypatch.setenv("GITHUB_API_URL", "https://git.example.com/api/v3")
-    calls: list[str] = []
+    monkeypatch.setenv("GITHUB_ACTOR", "environment-user")
+    monkeypatch.setenv("CONTRIBCHECK_MCP_GITHUB_TOKEN", "server-read-token")
+    observed: dict[str, object] = {}
+    tokens: list[str | None] = []
+    inspect_calls = 0
 
-    def make_client(*, token: str | None, base_url: str) -> None:
-        assert token == ""
-        assert base_url == "https://api.github.com"
-        calls.append("inspect")
-        raise ValueError
+    class FakeClient:
+        def __init__(self, *, token: str | None, base_url: str) -> None:
+            tokens.append(token)
+            observed["base_url"] = base_url
 
-    async def scan(*args: object, **kwargs: object) -> None:
-        assert kwargs["token"] == ""
-        assert kwargs["base_url"] == "https://api.github.com"
-        calls.append("scan")
-        raise ValueError
+        async def __aenter__(self) -> FakeClient:
+            return self
 
-    monkeypatch.setattr("contribcheck.mcp_server.GitHubClient", make_client)
+        async def __aexit__(self, *_: object) -> None:
+            return None
+
+    async def inspect(
+        self: object, reference: str, *, actor: str | None = None
+    ) -> InspectionReport:
+        nonlocal inspect_calls
+        inspect_calls += 1
+        observed["issue_actor"] = actor
+        return InspectionReport(
+            target=IssueTarget(owner="owner", repository="repo", number=1),
+            title="Example",
+            status=OverallStatus.READY,
+            checks=[],
+            next_actions=[],
+        )
+
+    async def scan(*args: object, **kwargs: object) -> ScanReport:
+        observed["scan_actor"] = kwargs["actor"]
+        observed["scan_actor_environment"] = kwargs["use_environment_actor"]
+        return ScanReport(
+            repository="https://github.com/owner/repo",
+            label=None,
+            candidate_limit=1,
+            results=[],
+            summary=BatchSummary(total=0, succeeded=0, failed=0, ready=0, caution=0, blocked=0),
+        )
+
+    monkeypatch.setattr("contribcheck.mcp_server.GitHubClient", FakeClient)
+    monkeypatch.setattr("contribcheck.mcp_server.IssueAnalyzer.inspect", inspect)
     monkeypatch.setattr("contribcheck.mcp_server.run_scan", scan)
     async with Client(create_server(public_only=True), read_timeout_seconds=10) as client:
-        assert (
-            await client.call_tool("check_issue_readiness", {"reference": "owner/repo#1"})
-        ).is_error
-        assert (await client.call_tool("scan_repository", {"repository": "owner/repo"})).is_error
-    assert calls == ["inspect", "scan"]
+        issue_result = await client.call_tool(
+            "check_issue_readiness", {"reference": "owner/repo#1"}
+        )
+        cached_result = await client.call_tool(
+            "check_issue_readiness", {"reference": "owner/repo#1"}
+        )
+        scan_result = await client.call_tool(
+            "scan_repository", {"repository": "owner/repo", "candidates": 1, "limit": 1}
+        )
+        assert not issue_result.is_error and not cached_result.is_error and not scan_result.is_error
+    assert observed == {
+        "base_url": "https://api.github.com",
+        "issue_actor": None,
+        "scan_actor": None,
+        "scan_actor_environment": False,
+    }
+    assert tokens == ["server-read-token"]
+    assert inspect_calls == 1
+
+
+async def test_public_server_requires_dedicated_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "generic-token-must-not-be-used")
+    monkeypatch.delenv("CONTRIBCHECK_MCP_GITHUB_TOKEN", raising=False)
+    async with Client(create_server(public_only=True), read_timeout_seconds=10) as client:
+        issue_result = await client.call_tool(
+            "check_issue_readiness", {"reference": "owner/repo#1"}
+        )
+        scan_result = await client.call_tool("scan_repository", {"repository": "owner/repo"})
+    for result in (issue_result, scan_result):
+        assert result.is_error
+        assert isinstance(result.content[0], TextContent)
+        assert "CONTRIBCHECK_MCP_GITHUB_TOKEN" in result.content[0].text

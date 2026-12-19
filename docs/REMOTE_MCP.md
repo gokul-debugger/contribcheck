@@ -1,9 +1,11 @@
 # Remote MCP
 
-ContribCheck can serve the same two read-only tools over Streamable HTTP.
-The remote entry point is separate from the browser app and the local stdio
-server. It uses public GitHub data only; it does not use a hosting environment's
-GitHub credentials. Public GitHub API limits apply and can affect availability.
+ContribCheck serves the same read-only tools over Streamable HTTP. The remote
+entry point is separate from the browser app and the local stdio server. It
+reads public GitHub data only and never writes to GitHub. Public mode requires
+a dedicated server-side token; it does not inherit `GITHUB_TOKEN`,
+`GITHUB_API_URL`, or `GITHUB_ACTOR` from a hosting environment, and clients
+cannot provide credentials or change the API endpoint.
 
 ## Run locally
 
@@ -22,17 +24,37 @@ continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 
 For a separate Python web service, install with `pip install '.[mcp,server]'`
 and start `uvicorn contribcheck.remote_mcp:app --host 0.0.0.0 --port $PORT`.
+Configure `CONTRIBCHECK_MCP_GITHUB_TOKEN` as a secret in the hosting provider.
+Use a fine-grained token restricted to public repositories with repository
+permissions `Metadata: read`, `Issues: read`, `Contents: read`, and
+`Actions: read`. ContribCheck performs read-only requests for repository
+metadata, issues and their comments/timeline, repository contents, and Actions
+runs. Never put this token in a client config, tool argument, source file, or
+prompt. GitHub's permission reference maps these REST endpoints to the required
+read permissions:
+[fine-grained token permission reference](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
+
 The service validates the HTTP `Host` header to retain DNS-rebinding protection.
 Set `CONTRIBCHECK_MCP_ALLOWED_HOSTS` to a comma-separated list of the exact
 public hostname and its port pattern, for example
 `contribcheck-mcp.onrender.com,contribcheck-mcp.onrender.com:*`. If unset, only
 loopback hosts are allowed. Do not use a wildcard hostname for a public service.
 The repository's default Dockerfile starts the browser app instead. These
-commands describe the entry point; public-host compatibility must still be
-verified before deployment.
+commands describe the entry point; verify public-host compatibility after
+deployment.
+
+Public tool calls default to 6 per minute and 40 per hour per server process;
+`CONTRIBCHECK_MCP_CALLS_PER_MINUTE` and `CONTRIBCHECK_MCP_CALLS_PER_HOUR` can
+lower these ceilings. Identical successful reports are cached for 60 seconds
+(up to 128 entries), and remote repository scans accept at most three
+candidates. These limits are shared by all clients of that process. They reduce
+burst and repeat traffic but do not provide per-user quotas; use a shared
+rate-limit store before scaling to multiple service processes. GitHub can still
+impose its own rate limits, and a quota error requires waiting for the
+server-side token's quota to reset.
 
 Verify the deployed URL with
-an MCP client, including tool discovery and a real public issue inspection,
+an MCP client, including tool discovery and successful calls to both tools,
 before listing it. The example URL in
 [registry-server.example.json](registry-server.example.json) is a proposed
 address, not a confirmed live endpoint. Replace it with the verified HTTPS URL
