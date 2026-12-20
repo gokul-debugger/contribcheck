@@ -33,6 +33,12 @@ every AI client. Users still need to connect the endpoint in a compatible
 client. The hosted Render free instance may spin down when idle, delaying its
 first request after inactivity.
 
+The currently published Registry listing is still version `0.1.2`. The
+[`registry-server.example.json`](registry-server.example.json) file is the
+candidate manifest for `0.1.3`; it has not been published. Do not submit it
+until the deployed endpoint reports `0.1.3` and both tools have passed live
+calls.
+
 ## Self-hosting
 
 For a separate Python web service, install with `pip install '.[mcp,server]'`
@@ -66,11 +72,10 @@ rate-limit store before scaling to multiple service processes. GitHub can still
 impose its own rate limits, and a quota error requires waiting for the
 server-side token's quota to reset.
 
-The hosted endpoint and the manifest in
-[registry-server.example.json](registry-server.example.json) have been verified;
-the current Registry listing is version `0.1.2`. Before publishing a future
-version, verify initialization, tool discovery, and successful calls to both
-tools, then update and validate the manifest against that deployment. See the
+The hosted endpoint was last verified at version `0.1.2`; the candidate
+manifest is for a future `0.1.3` deployment and Registry submission. Before
+publishing that version, verify initialization, tool discovery, and successful
+calls to both tools, then validate the manifest against the deployed service. See the
 [MCP Registry remote server guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx)
 for publishing requirements and the Registry's current preview status.
 
