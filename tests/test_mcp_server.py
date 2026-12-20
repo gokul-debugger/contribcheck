@@ -26,6 +26,10 @@ async def test_stdio_discovers_read_only_tools_and_rejects_other_hosts() -> None
             assert tool.annotations and tool.annotations.read_only_hint is True
             assert tool.output_schema is not None
             assert {"token", "base_url"}.isdisjoint(tool.input_schema["properties"])
+            assert all(
+                prop.get("description", "").strip()
+                for prop in tool.input_schema["properties"].values()
+            )
 
         result = await client.call_tool(
             "check_issue_readiness", {"reference": "https://other.example/owner/repo/issues/1"}
