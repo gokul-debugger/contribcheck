@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3
+
 ### Changed
 
 - Refresh the browser inspector with a responsive workspace and clearer
@@ -13,6 +15,11 @@
   summaries.
 - Add an illustrative browser report explorer and a user feedback issue form.
 - Add MCP setup examples for VS Code and Cursor.
+- Add descriptions for every argument of both MCP tools.
+- Add a Streamable HTTP MCP server for read-only issue checks and repository scans.
+- Require a dedicated server-side GitHub token in public MCP mode, and bound
+  remote request rates, cached reports, and scan candidates.
+- Validate allowed public hostnames for the hosted MCP service.
 
 ## 0.1.2 - 2026-12-17
 

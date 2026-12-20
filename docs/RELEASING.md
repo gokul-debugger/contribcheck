@@ -33,4 +33,9 @@ Create a GitHub environment named `pypi`. Add required-reviewer protection befor
 9. Wait for the `Publish to PyPI` workflow to finish.
 10. Verify installation in a clean environment with `pipx install contribcheck`.
 
+For a release that updates the hosted MCP server, deploy the merged release
+commit and verify MCP initialization, tool discovery, and successful live calls
+to both tools before publishing the matching Registry manifest. Do not publish
+the candidate manifest against an older deployed server.
+
 The workflow refuses to publish when the release tag and package metadata versions differ. PyPI does not permit replacing an uploaded version, so publish only from a reviewed commit.
