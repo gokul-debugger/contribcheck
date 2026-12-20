@@ -90,9 +90,10 @@ claude mcp add --transport http --scope user contribcheck https://contribcheck-m
 claude mcp list
 ```
 
-For other clients, add a Streamable HTTP server with the endpoint above. Local
-stdio setup examples are in [MCP client setup](MCP_CLIENTS.md). Ask the client
-to check an issue before beginning work.
+For other clients, add a Streamable HTTP server with the endpoint above. The
+[MCP client setup guide](MCP_CLIENTS.md) includes VS Code and Cursor examples;
+their configuration formats are documented but have not been runtime-tested
+in those applications. Ask the client to check an issue before beginning work.
 
 The reusable [ContribCheck skill](../skills/contribcheck/SKILL.md) describes
 when to call the tools. Install it according to your agent's skill support;
