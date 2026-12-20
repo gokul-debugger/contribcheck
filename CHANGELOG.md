@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.4 - 2026-12-20
+
+### Added
+
+- Add a project icon and website metadata for the MCP Registry listing.
+- Link the project website, interactive demo, and Adriva Digital page from
+  package metadata and the README.
+
 ## 0.1.3
 
 ### Changed

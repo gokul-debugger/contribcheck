@@ -109,6 +109,10 @@ def test_registry_example_identifies_remote_transport() -> None:
     assert manifest["name"] == "io.github.gokul-debugger/contribcheck"
     assert manifest["remotes"][0]["type"] == "streamable-http"
     assert manifest["remotes"][0]["url"].startswith("https://")
+    assert manifest["websiteUrl"] == "https://debuggerpaco.pages.dev/contribcheck/"
+    assert manifest["icons"][0]["mimeType"] == "image/svg+xml"
+    assert manifest["icons"][0]["src"].endswith("/docs/contribcheck-icon.svg")
+    assert Path("docs/contribcheck-icon.svg").is_file()
     assert manifest["version"] == __version__
 
 

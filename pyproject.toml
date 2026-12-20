@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "contribcheck"
-version = "0.1.3"
+version = "0.1.4"
 description = "Check whether a GitHub issue is genuinely ready for open-source contribution"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -59,8 +59,10 @@ dev = [
 contribcheck = "contribcheck.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/gokul-debugger/contribcheck"
+Homepage = "https://debuggerpaco.pages.dev/contribcheck/"
 Documentation = "https://github.com/gokul-debugger/contribcheck#readme"
+Demo = "https://debuggerpaco.pages.dev/contribcheck/projectdemo/"
+Organization = "https://adriva-digital.pages.dev/projects/contribcheck/"
 Issues = "https://github.com/gokul-debugger/contribcheck/issues"
 Releases = "https://github.com/gokul-debugger/contribcheck/releases"
 Source = "https://github.com/gokul-debugger/contribcheck"
@@ -78,6 +80,7 @@ include = [
   "docs/MCP_CLIENTS.md",
   "docs/REMOTE_MCP.md",
   "docs/registry-server.example.json",
+  "docs/contribcheck-icon.svg",
   "skills/contribcheck/SKILL.md",
   "CHANGELOG.md",
   "README.md",
