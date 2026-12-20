@@ -11,24 +11,48 @@ Use the absolute path to the installed `contribcheck` executable in the
 configuration below. The paths are placeholders, not executable commands.
 The server runs locally over standard input and output.
 
-## VS Code
+The hosted endpoint has been smoke-tested through Codex and Claude Code. The
+VS Code and Cursor configurations below follow their current vendor docs but
+have not been runtime-tested in those applications.
 
-Add this to `.vscode/mcp.json` in your workspace, replacing the command path:
+## VS Code Copilot
+
+For new Copilot-harness setups, use a workspace-root `.mcp.json` or the
+user-level `~/.copilot/mcp-config.json`. The following local stdio example
+works in either file; replace the command path with the installed executable:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "contribcheck": {
       "type": "stdio",
       "command": "/path/to/contribcheck",
-      "args": ["mcp"]
+      "args": ["mcp"],
+      "tools": ["check_issue_readiness", "scan_repository"]
     }
   }
 }
 ```
 
-Use **MCP: List Servers** in the Command Palette to start or inspect the server.
-See the [VS Code MCP guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers).
+For the hosted service, use an HTTP entry instead:
+
+```json
+{
+  "mcpServers": {
+    "contribcheck": {
+      "type": "http",
+      "url": "https://contribcheck-mcp.onrender.com/mcp",
+      "tools": ["check_issue_readiness", "scan_repository"]
+    }
+  }
+}
+```
+
+Select the Copilot harness in the chat session, then add the server through
+Chat: Open Customizations > MCP Servers or use the configuration file above.
+The older `.vscode/mcp.json` `servers` format is for the deprecated Local
+harness and is not the recommended setup for new Copilot configurations. See
+the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
 
 ## Cursor
 
@@ -48,6 +72,21 @@ configuration in `~/.cursor/mcp.json`:
 
 Enable the server in Cursor's MCP settings. See the
 [Cursor MCP guide](https://cursor.com/docs/mcp).
+
+For the hosted service, use the URL-based entry:
+
+```json
+{
+  "mcpServers": {
+    "contribcheck": {
+      "url": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+The hosted service keeps its GitHub token server-side; do not add a GitHub
+token to this client config.
 
 ## Try it
 

@@ -309,7 +309,8 @@ MCP HTTP endpoint to deploy. The server exposes two read-only tools:
 | `scan_repository` | Find a shortlist in `owner/repository` with the `good first issue` label. |
 
 Both return structured verdicts, linked evidence, and next actions when available.
-See the [VS Code and Cursor setup examples](docs/MCP_CLIENTS.md).
+See the [VS Code and Cursor setup examples](docs/MCP_CLIENTS.md), including
+hosted setup.
 For deployment details, see [Remote MCP](docs/REMOTE_MCP.md).
 
 ### Hosted Streamable HTTP

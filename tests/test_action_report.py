@@ -60,7 +60,24 @@ def test_action_propagates_inspection_failure(tmp_path: Path) -> None:
 def test_mcp_examples_are_valid_json() -> None:
     guide = (ROOT / "docs/MCP_CLIENTS.md").read_text(encoding="utf-8")
     blocks = [part.split("```", 1)[0] for part in guide.split("```json\n")[1:]]
-    vscode, cursor = (json.loads(block) for block in blocks)
-    for entry in (vscode["servers"]["contribcheck"], cursor["mcpServers"]["contribcheck"]):
-        assert entry["command"] == "/path/to/contribcheck"
-        assert entry["args"] == ["mcp"]
+    vscode_local, vscode_remote, cursor_local, cursor_remote = (
+        json.loads(block) for block in blocks
+    )
+
+    vscode_stdio = vscode_local["mcpServers"]["contribcheck"]
+    assert vscode_stdio["type"] == "stdio"
+    assert vscode_stdio["command"] == "/path/to/contribcheck"
+    assert vscode_stdio["args"] == ["mcp"]
+
+    expected_tools = ["check_issue_readiness", "scan_repository"]
+    vscode_http = vscode_remote["mcpServers"]["contribcheck"]
+    assert vscode_http["type"] == "http"
+    assert vscode_http["url"] == "https://contribcheck-mcp.onrender.com/mcp"
+    assert vscode_http["tools"] == expected_tools
+
+    cursor_stdio = cursor_local["mcpServers"]["contribcheck"]
+    assert cursor_stdio["command"] == "/path/to/contribcheck"
+    assert cursor_stdio["args"] == ["mcp"]
+
+    cursor_http = cursor_remote["mcpServers"]["contribcheck"]
+    assert cursor_http["url"] == "https://contribcheck-mcp.onrender.com/mcp"
