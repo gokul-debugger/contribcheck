@@ -60,9 +60,9 @@ def test_action_propagates_inspection_failure(tmp_path: Path) -> None:
 def test_mcp_examples_are_valid_json() -> None:
     guide = (ROOT / "docs/MCP_CLIENTS.md").read_text(encoding="utf-8")
     blocks = [part.split("```", 1)[0] for part in guide.split("```json\n")[1:]]
-    vscode_local, vscode_remote, cursor_local, cursor_remote = (
-        json.loads(block) for block in blocks
-    )
+    configs = [json.loads(block) for block in blocks]
+    assert len(configs) == 8
+    vscode_local, vscode_remote, cursor_local, cursor_remote = configs[:4]
 
     vscode_stdio = vscode_local["mcpServers"]["contribcheck"]
     assert vscode_stdio["type"] == "stdio"
@@ -81,3 +81,15 @@ def test_mcp_examples_are_valid_json() -> None:
 
     cursor_http = cursor_remote["mcpServers"]["contribcheck"]
     assert cursor_http["url"] == "https://contribcheck-mcp.onrender.com/mcp"
+
+    zed = configs[4]["context_servers"]["contribcheck"]
+    assert zed["url"] == "https://contribcheck-mcp.onrender.com/mcp"
+
+    lm_studio = configs[5]["mcpServers"]["contribcheck"]
+    assert lm_studio["url"] == "https://contribcheck-mcp.onrender.com/mcp"
+
+    gemini = configs[6]["mcpServers"]["contribcheck"]
+    assert gemini["httpUrl"] == "https://contribcheck-mcp.onrender.com/mcp"
+
+    windsurf = configs[7]["mcpServers"]["contribcheck"]
+    assert windsurf["serverUrl"] == "https://contribcheck-mcp.onrender.com/mcp"

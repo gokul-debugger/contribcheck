@@ -25,7 +25,7 @@ continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 The deployed Streamable HTTP endpoint is
 [`https://contribcheck-mcp.onrender.com/mcp`](https://contribcheck-mcp.onrender.com/mcp).
 It is listed in the MCP Registry as
-`io.github.gokul-debugger/contribcheck`, version `0.1.2`:
+`io.github.gokul-debugger/contribcheck`, version `0.1.3`:
 [view the Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gokul-debugger%2Fcontribcheck).
 
 The Registry listing supports discovery; it does not automatically configure
@@ -33,11 +33,18 @@ every AI client. Users still need to connect the endpoint in a compatible
 client. The hosted Render free instance may spin down when idle, delaying its
 first request after inactivity.
 
-The currently published Registry listing is still version `0.1.2`. The
-[`registry-server.example.json`](registry-server.example.json) file is the
-candidate manifest for `0.1.3`; it has not been published. Do not submit it
-until the deployed endpoint reports `0.1.3` and both tools have passed live
-calls.
+The deployed service and Registry entry are both at `0.1.3`. The manifest in
+[`registry-server.example.json`](registry-server.example.json) was validated
+and published. The `v0.1.3` GitHub release and PyPI package are also published.
+The hosted endpoint was smoke-tested on 20 December 2026: initialization and
+tool discovery succeeded, and both `check_issue_readiness` and
+`scan_repository` returned valid responses. These checks verify the tested
+deployment at that time; they do not guarantee continuous availability.
+
+[MCPTry's ContribCheck listing](https://mcptry.com/servers/io.github.gokul-debugger/contribcheck)
+is a third-party directory and may refresh its Registry metadata separately.
+Use the official MCP Registry record above as the source of truth for the
+published server version.
 
 ## Self-hosting
 
@@ -72,13 +79,6 @@ rate-limit store before scaling to multiple service processes. GitHub can still
 impose its own rate limits, and a quota error requires waiting for the
 server-side token's quota to reset.
 
-The hosted endpoint was last verified at version `0.1.2`; the candidate
-manifest is for a future `0.1.3` deployment and Registry submission. Before
-publishing that version, verify initialization, tool discovery, and successful
-calls to both tools, then validate the manifest against the deployed service. See the
-[MCP Registry remote server guide](https://github.com/modelcontextprotocol/registry/blob/main/docs/modelcontextprotocol-io/remote-servers.mdx)
-for publishing requirements and the Registry's current preview status.
-
 ## Connect a client
 
 For Codex, add the hosted service with:
@@ -96,9 +96,11 @@ claude mcp list
 ```
 
 For other clients, add a Streamable HTTP server with the endpoint above. The
-[MCP client setup guide](MCP_CLIENTS.md) includes VS Code and Cursor examples;
-their configuration formats are documented but have not been runtime-tested
-in those applications. Ask the client to check an issue before beginning work.
+[MCP client setup guide](MCP_CLIENTS.md) has examples for additional clients.
+Only the hosted Codex and Claude Code connections have been runtime-smoke-tested;
+other examples follow the clients' documented configuration formats and should
+be verified in the target application. Ask the client to check an issue before
+beginning work.
 
 The reusable [ContribCheck skill](../skills/contribcheck/SKILL.md) describes
 when to call the tools. Install it according to your agent's skill support;
