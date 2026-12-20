@@ -327,6 +327,13 @@ For a new Codex setup:
 codex mcp add contribcheck --url https://contribcheck-mcp.onrender.com/mcp
 ```
 
+For Claude Code, add the hosted endpoint to your user-level MCP configuration:
+
+```bash
+claude mcp add --transport http --scope user contribcheck https://contribcheck-mcp.onrender.com/mcp
+claude mcp list
+```
+
 The Registry listing helps people discover the server; each client still needs
 to connect it. The hosted service keeps its GitHub token server-side. Local
 stdio uses `GITHUB_TOKEN` and `GITHUB_API_URL` from its own process. Local stdio

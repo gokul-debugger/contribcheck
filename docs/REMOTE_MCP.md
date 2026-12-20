@@ -83,6 +83,13 @@ codex mcp add contribcheck --url https://contribcheck-mcp.onrender.com/mcp
 codex mcp list
 ```
 
+For Claude Code, add it to the current user's MCP configuration with:
+
+```bash
+claude mcp add --transport http --scope user contribcheck https://contribcheck-mcp.onrender.com/mcp
+claude mcp list
+```
+
 For other clients, add a Streamable HTTP server with the endpoint above. Local
 stdio setup examples are in [MCP client setup](MCP_CLIENTS.md). Ask the client
 to check an issue before beginning work.
