@@ -25,21 +25,23 @@ continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 The deployed Streamable HTTP endpoint is
 [`https://contribcheck-mcp.onrender.com/mcp`](https://contribcheck-mcp.onrender.com/mcp).
 It is listed in the MCP Registry as
-`io.github.gokul-debugger/contribcheck`, version `0.1.3`:
+`io.github.gokul-debugger/contribcheck`, version `0.1.4`:
 [view the Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gokul-debugger%2Fcontribcheck).
+The listing includes the project website and ContribCheck icon.
 
 The Registry listing supports discovery; it does not automatically configure
 every AI client. Users still need to connect the endpoint in a compatible
 client. The hosted Render free instance may spin down when idle, delaying its
 first request after inactivity.
 
-The deployed service and Registry entry are both at `0.1.3`. The manifest in
+The deployed service and Registry entry are both at `0.1.4`. The manifest in
 [`registry-server.example.json`](registry-server.example.json) was validated
-and published. The `v0.1.3` GitHub release and PyPI package are also published.
-The hosted endpoint was smoke-tested on 20 December 2026: initialization and
-tool discovery succeeded, and both `check_issue_readiness` and
-`scan_repository` returned valid responses. These checks verify the tested
-deployment at that time; they do not guarantee continuous availability.
+and published after deployment. The `v0.1.4` GitHub release and PyPI package
+are also published. The hosted endpoint was smoke-tested on 21 December 2026:
+initialization reported server version `0.1.4`, tool discovery returned both
+tools, and `check_issue_readiness` and `scan_repository` each returned a valid
+response. These checks verify the tested deployment at that time; they do not
+guarantee continuous availability.
 
 [MCPTry's ContribCheck listing](https://mcptry.com/servers/io.github.gokul-debugger/contribcheck)
 is a third-party directory and may refresh its Registry metadata separately.
