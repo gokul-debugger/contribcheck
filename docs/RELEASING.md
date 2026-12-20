@@ -20,7 +20,7 @@ Create a GitHub environment named `pypi`. Add required-reviewer protection befor
 
 1. Confirm `main` is clean and CI is passing.
 2. Set the same release version in `pyproject.toml` and `src/contribcheck/__init__.py`.
-   The next PyPI release must use a new version; do not try to replace 0.1.1.
+   Choose a version that has not already been published to PyPI.
 3. Update `uv.lock` when the project version or dependencies change.
    Update `CHANGELOG.md` with the release notes and confirm that it is included in the source distribution.
 4. Confirm the release's license identifier and bundled `LICENSE` file agree.
@@ -32,6 +32,9 @@ Create a GitHub environment named `pypi`. Add required-reviewer protection befor
 8. Publish a GitHub release for that tag.
 9. Wait for the `Publish to PyPI` workflow to finish.
 10. Verify installation in a clean environment with `pipx install contribcheck`.
+    Check `contribcheck --version`, the GitHub latest release, and the PyPI
+    project page. README badges and third-party directories may refresh later;
+    a stale badge alone is not a reason to republish.
 
 For a release that updates the hosted MCP server, deploy the merged release
 commit and verify MCP initialization, tool discovery, and successful live calls

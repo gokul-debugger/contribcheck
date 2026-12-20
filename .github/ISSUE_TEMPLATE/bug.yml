@@ -32,7 +32,7 @@ body:
     id: version
     attributes:
       label: ContribCheck version
-      placeholder: 0.1.0
+      description: For a local install, use `contribcheck --version`. For a hosted service, name the service and include the version if visible.
     validations:
       required: true
 
