@@ -148,8 +148,24 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
 
     @server.tool(title="Check issue readiness", annotations=READ_ONLY)
     async def check_issue_readiness(
-        reference: Annotated[str, Field(min_length=1, max_length=512)],
-        actor: Annotated[str | None, Field(max_length=100)] = None,
+        reference: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=512,
+                description="GitHub issue URL or owner/repository#number to inspect.",
+            ),
+        ],
+        actor: Annotated[
+            str | None,
+            Field(
+                max_length=100,
+                description=(
+                    "Optional GitHub username for assignment checks and excluding your own "
+                    "work claims from competing-contributor signals."
+                ),
+            ),
+        ] = None,
     ) -> InspectionReport:
         """Check an issue URL or owner/repository#number for blockers and next steps."""
 
@@ -183,11 +199,47 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
 
     @server.tool(title="Scan open issues", annotations=READ_ONLY)
     async def scan_repository(
-        repository: Annotated[str, Field(min_length=1, max_length=512)],
-        label: Annotated[str | None, Field(max_length=256)] = None,
-        candidates: Annotated[int, Field(ge=1, le=max_candidates)] = default_candidates,
-        limit: Annotated[int, Field(ge=1, le=max_candidates)] = default_candidates,
-        actor: Annotated[str | None, Field(max_length=100)] = None,
+        repository: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=512,
+                description="GitHub repository as owner/repository or a repository URL.",
+            ),
+        ],
+        label: Annotated[
+            str | None,
+            Field(
+                max_length=256,
+                description="Optional exact issue label used to filter open issues.",
+            ),
+        ] = None,
+        candidates: Annotated[
+            int,
+            Field(
+                ge=1,
+                le=max_candidates,
+                description="Number of recent open issues to inspect before ranking.",
+            ),
+        ] = default_candidates,
+        limit: Annotated[
+            int,
+            Field(
+                ge=1,
+                le=max_candidates,
+                description="Maximum number of successfully ranked issue reports to return.",
+            ),
+        ] = default_candidates,
+        actor: Annotated[
+            str | None,
+            Field(
+                max_length=100,
+                description=(
+                    "Optional GitHub username for assignment checks and excluding your own "
+                    "work claims from competing-contributor signals."
+                ),
+            ),
+        ] = None,
     ) -> ScanReport:
         """Rank a bounded sample of recent open issues; optionally filter by label."""
 

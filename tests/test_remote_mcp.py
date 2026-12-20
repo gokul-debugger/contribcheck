@@ -53,6 +53,11 @@ def test_remote_mcp_lists_tools_over_streamable_http() -> None:
         tools = response.json()["result"]["tools"]
         assert {tool["name"] for tool in tools} == {"check_issue_readiness", "scan_repository"}
         assert all(tool["annotations"]["readOnlyHint"] for tool in tools)
+        assert all(
+            prop.get("description", "").strip()
+            for tool in tools
+            for prop in tool["inputSchema"]["properties"].values()
+        )
         scan = next(tool for tool in tools if tool["name"] == "scan_repository")
         assert scan["inputSchema"]["properties"]["candidates"]["maximum"] == 3
 
