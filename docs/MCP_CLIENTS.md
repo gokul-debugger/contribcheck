@@ -12,8 +12,9 @@ configuration below. The paths are placeholders, not executable commands.
 The server runs locally over standard input and output.
 
 The hosted endpoint has been smoke-tested through Codex and Claude Code. The
-VS Code and Cursor configurations below follow their current vendor docs but
-have not been runtime-tested in those applications.
+other remote configurations below are documentation examples, not claims that
+ContribCheck has been tested inside each listed client. Check the MCP status in
+your client after saving its configuration.
 
 ## VS Code Copilot
 
@@ -87,6 +88,101 @@ For the hosted service, use the URL-based entry:
 
 The hosted service keeps its GitHub token server-side; do not add a GitHub
 token to this client config.
+
+## Zed
+
+Add the hosted endpoint in Settings > AI > MCP Servers, or merge this entry
+into Zed's `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "contribcheck": {
+      "url": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+No authorization header or client token is needed for this public service. See
+the [Zed MCP guide](https://zed.dev/docs/ai/mcp).
+
+## LM Studio
+
+In LM Studio, open **Program > Install > Edit mcp.json** and add:
+
+```json
+{
+  "mcpServers": {
+    "contribcheck": {
+      "url": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+See [LM Studio's MCP guide](https://lmstudio.ai/docs/app/mcp).
+
+## Goose
+
+Add this extension entry to Goose's `config.yaml`:
+
+```yaml
+extensions:
+  contribcheck:
+    type: streamable_http
+    name: contribcheck
+    enabled: true
+    uri: https://contribcheck-mcp.onrender.com/mcp
+    timeout: 300
+```
+
+See [Goose's configuration guide](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/config-files.md).
+
+## Gemini CLI
+
+Add this server to Gemini CLI's `settings.json` under `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "contribcheck": {
+      "httpUrl": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+Or run:
+
+```bash
+gemini mcp add --transport http contribcheck https://contribcheck-mcp.onrender.com/mcp
+```
+
+See the
+[Gemini CLI MCP guide](https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md).
+
+## Windsurf Cascade
+
+Windsurf's MCP configuration has changed alongside its transition to Devin
+Desktop. For older Cascade installations, open the MCP configuration from the
+Cascade panel and add:
+
+```json
+{
+  "mcpServers": {
+    "contribcheck": {
+      "serverUrl": "https://contribcheck-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+Use the configuration file opened by your installed version rather than
+assuming a fixed path. The
+[Windsurf MCP documentation](https://docs.windsurf.com/windsurf/cascade/mcp)
+may now redirect to Devin Desktop documentation; confirm the server appears in
+the MCP list after saving.
 
 ## Try it
 
