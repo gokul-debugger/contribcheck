@@ -3,7 +3,7 @@
 An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issue is genuinely ready for an open-source contribution.
 
 [![CI](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml)
-[![Install from PyPI](https://img.shields.io/badge/PyPI-install-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
+[![PyPI](https://img.shields.io/pypi/v/contribcheck?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/contribcheck?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/contribcheck)
 [![mcptry](https://mcptry.com/badge/io.github.gokul-debugger/contribcheck)](https://mcptry.com/servers/io.github.gokul-debugger/contribcheck)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
