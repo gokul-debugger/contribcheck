@@ -28,4 +28,4 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: e.g. 0.1.2
+      description: For a local install, use `contribcheck --version`. For a hosted service, name the service and include the version if visible.

@@ -3,7 +3,7 @@
 An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issue is genuinely ready for an open-source contribution.
 
 [![CI](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/gokul-debugger/contribcheck/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/contribcheck?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
+[![Install from PyPI](https://img.shields.io/badge/PyPI-install-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/contribcheck/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/contribcheck?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/contribcheck)
 [![mcptry](https://mcptry.com/badge/io.github.gokul-debugger/contribcheck)](https://mcptry.com/servers/io.github.gokul-debugger/contribcheck)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,8 @@ An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issu
 [![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25127566-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25127566)
 
 **[Open the live ContribCheck app](https://contribcheck.onrender.com)** ·
-[Explore sample reports](https://contribcheck.onrender.com/demo)
+[Explore sample reports](https://contribcheck.onrender.com/demo) ·
+[Latest release](https://github.com/gokul-debugger/contribcheck/releases/latest)
 
 **Project website:** [ContribCheck](https://debuggerpaco.pages.dev/contribcheck/) ·
 [Try the project demo](https://debuggerpaco.pages.dev/contribcheck/projectdemo/) ·
@@ -23,6 +24,22 @@ ContribCheck identifies blockers that issue-discovery lists often miss: dependen
 It does not predict whether a maintainer will merge a pull request. Every result is linked to observable GitHub state, and signals that cannot be verified are reported as `unknown` instead of silently passing.
 
 ## Quick Start
+
+| Interface | Get started |
+|---|---|
+| Browser | [Open the live inspector](https://contribcheck.onrender.com) and paste a public GitHub issue URL. |
+| Hosted MCP | [Connect an MCP client](#hosted-mcp-quick-start) without installing Python or supplying a GitHub token. |
+| CLI | [Install with pipx](#cli-quick-start) and inspect an issue from your terminal. |
+
+### Hosted MCP Quick Start
+
+1. Add `https://contribcheck-mcp.onrender.com/mcp` as a **Streamable HTTP** server in your MCP client. See the [Codex and Claude Code commands](#hosted-streamable-http) or [setup examples for other clients](docs/MCP_CLIENTS.md).
+2. Ask your client: "Use ContribCheck to check `gokul-debugger/contribcheck#4`. Explain the verdict and link to the issue." This issue is closed, so expect a `blocked` verdict.
+
+The hosted service checks public GitHub issues only. Its first request after
+inactivity may take longer while the service starts up.
+
+### CLI Quick Start
 
 Install with Python 3.11 or newer, then inspect an issue:
 
@@ -35,16 +52,10 @@ Replace the example reference and username with the issue and GitHub account
 you want to check. Review the linked evidence and next actions before starting
 work. Results reflect the GitHub state at the time of the check.
 
-Choose another interface if needed:
-
-| Interface | Install and launch |
-|---|---|
-| Browser | `pipx install 'contribcheck[server]'` then `contribcheck serve` |
-| MCP client | `pipx install 'contribcheck[mcp]'` then configure the client to run `contribcheck mcp` |
-
-If ContribCheck is already installed with pipx, use `pipx inject contribcheck`
-with the required extra, for example `pipx inject contribcheck 'contribcheck[mcp]'`.
-See the interface sections below for configuration details.
+For local alternatives to the hosted service, see the [browser interface](#browser-interface)
+and [local MCP setup](#mcp-for-coding-clients). If you already installed
+ContribCheck with pipx, add the MCP extra with
+`pipx inject contribcheck 'contribcheck[mcp]'`.
 
 ## Real-World Example
 
@@ -136,6 +147,9 @@ ContribCheck requires Python 3.11 or newer.
 ```bash
 pipx install contribcheck
 ```
+
+Already installed with pipx? Run `pipx upgrade contribcheck`, then check your
+installed version with `contribcheck --version`.
 
 Alternatively, install it into an existing Python environment with `pip install contribcheck`. The optional web service is available with `pip install "contribcheck[server]"`.
 
@@ -418,7 +432,7 @@ Read [CONTRIBUTING.md](https://github.com/gokul-debugger/contribcheck/blob/main/
 - Competing PR detection can miss work that never references the issue.
 - Maintainer responsiveness is measured only on the inspected issue in this release.
 - Explicit base-branch detection depends on recognizable wording in the issue body.
-- Private repositories require a token with appropriate read access.
+- Private repositories require a compatible local or self-hosted setup and a token with appropriate read access. Hosted MCP only supports public GitHub data.
 - GitHub remains the source of truth; always review linked evidence before acting.
 
 ## Roadmap
