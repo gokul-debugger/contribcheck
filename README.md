@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/contribcheck-logo.png" alt="ContribCheck logo" width="220">
+</p>
+
 # ContribCheck: GitHub Issue Readiness Checker
 
 An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issue is genuinely ready for an open-source contribution.
