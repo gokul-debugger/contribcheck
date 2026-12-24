@@ -367,8 +367,9 @@ repositories whose issue data you are willing to share with your MCP client.
 ## GitHub Action
 
 The opt-in composite Action writes an inspection to the workflow summary. It
-does not comment on issues or change repository state. Use a revision of this
-repository that includes `action.yml` in place of `<ref>`:
+does not comment on issues or change repository state. Install it from the
+[GitHub Marketplace](https://github.com/marketplace/actions/contribcheck). The
+published `v0.1.4` release can be used directly in a workflow:
 
 ```yaml
 name: Issue readiness
@@ -383,7 +384,7 @@ jobs:
     if: github.event.label.name == 'good first issue'
     runs-on: ubuntu-latest
     steps:
-      - uses: gokul-debugger/contribcheck@<ref>
+      - uses: gokul-debugger/contribcheck@v0.1.4
         with:
           reference: ${{ github.event.issue.html_url }}
           token: ${{ github.token }}
