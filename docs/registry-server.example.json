@@ -7,8 +7,8 @@
   "websiteUrl": "https://debuggerpaco.pages.dev/contribcheck/",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/gokul-debugger/contribcheck/main/docs/contribcheck-icon.svg",
-      "mimeType": "image/svg+xml",
+      "src": "https://raw.githubusercontent.com/gokul-debugger/contribcheck/main/docs/contribcheck-logo.png",
+      "mimeType": "image/png",
       "sizes": ["any"]
     }
   ],
