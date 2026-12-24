@@ -9,7 +9,7 @@ An evidence-based CLI, HTTP API, and MCP server that check whether a GitHub issu
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue.svg)](https://www.gnu.org/licenses/agpl-3.0.html)
-[![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25127566-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25127566)
+[![Cite ContribCheck](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25598365-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25598365)
 
 **[Open the live ContribCheck app](https://contribcheck.onrender.com)** ·
 [Explore sample reports](https://contribcheck.onrender.com/demo) ·
@@ -447,7 +447,7 @@ Read [CONTRIBUTING.md](https://github.com/gokul-debugger/contribcheck/blob/main/
 
 If you use ContribCheck in research or a published workflow, cite the software
 version used. The archived source snapshot
-[0.1.1+git.82d675c](https://doi.org/10.5281/zenodo.25127566) is available on
+[0.1.4](https://doi.org/10.5281/zenodo.25598365) is available on
 Zenodo. Citation metadata, including the author ORCID, is available in
 [CITATION.cff](CITATION.cff).
 

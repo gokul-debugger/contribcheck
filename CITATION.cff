@@ -3,8 +3,9 @@ type: software
 message: "If you use ContribCheck in research or a published workflow, cite the software version used."
 title: "ContribCheck: Evidence-Based GitHub Issue Readiness Checking"
 abstract: >-
-  A command-line tool and optional HTTP API for evaluating whether a GitHub
-  issue is ready for an open-source contribution. Checks use linked evidence
+  A command-line tool, HTTP API and read-only Model Context Protocol (MCP)
+  server for evaluating whether a GitHub issue is ready for an open-source
+  contribution. Checks use linked evidence
   about dependencies, assignments, explicit work claims, competing pull
   requests, contribution guidance, and repository health. Unverifiable signals
   remain unknown. The output supports contributor coordination and does not
@@ -13,12 +14,11 @@ authors:
   - given-names: Gokul
     family-names: Krishna
     orcid: "https://orcid.org/0009-0007-5525-8059"
-version: "0.1.1+git.82d675c"
-doi: "10.5281/zenodo.25127566"
-commit: "82d675c0720f00eddb7b0984c7e389846fc82676"
-date-released: "2026-12-12"
-# This DOI cites the 0.1.1 snapshot that was released under MIT.
-license: MIT
+version: "0.1.4"
+doi: "10.5281/zenodo.25598365"
+commit: "ee6bbe4a864d45668058817cc0d21e2e4d2de688"
+date-released: "2026-12-20"
+license: AGPL-3.0-only
 repository-code: "https://github.com/gokul-debugger/contribcheck"
 url: "https://pypi.org/project/contribcheck/"
 keywords:
