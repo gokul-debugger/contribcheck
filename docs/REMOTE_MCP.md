@@ -20,12 +20,34 @@ Connect a compatible client to `http://127.0.0.1:8000/mcp`. The tools are
 `check_issue_readiness` and `scan_repository`. Existing stdio installations
 continue to work as described in [MCP client setup](MCP_CLIENTS.md).
 
+## Tool inputs
+
+MCP clients receive these descriptions and constraints through tool discovery.
+`check_issue_readiness` accepts a GitHub issue URL such as
+`https://github.com/owner/repo/issues/123` or shorthand `owner/repo#123`;
+repository-only references and pull-request URLs are rejected. Its optional
+`actor` is the GitHub username whose assignment and explicit work claims should
+be considered. If omitted, local stdio may use `GITHUB_ACTOR`; hosted public
+mode does not assume a username from the server environment.
+
+`scan_repository` accepts `owner/repo` or a repository URL. Its optional `label`
+is one label name or a comma-separated list. `candidates` controls how many
+recently updated open issues are inspected, while `limit` controls how many
+successful reports are returned. Pull requests are excluded; reports are
+ranked ready, caution, then blocked, and per-issue errors remain visible.
+
+The local stdio server defaults both scan limits to 5 and accepts values from 1
+to 10. Hosted public mode defaults both to 3 and accepts values from 1 to 3.
+Neither mode's `actor` value is a GitHub credential. Never pass a token to a
+tool. A readiness result is evidence to review, not maintainer permission or a
+prediction of merge.
+
 ## Hosted service and Registry listing
 
 The deployed Streamable HTTP endpoint is
 [`https://contribcheck-mcp.onrender.com/mcp`](https://contribcheck-mcp.onrender.com/mcp).
 It is listed in the MCP Registry as
-`io.github.gokul-debugger/contribcheck`, version `0.1.4`:
+`io.github.gokul-debugger/contribcheck`:
 [view the Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.gokul-debugger%2Fcontribcheck).
 The listing includes the project website and ContribCheck icon.
 
@@ -34,14 +56,15 @@ every AI client. Users still need to connect the endpoint in a compatible
 client. The hosted Render free instance may spin down when idle, delaying its
 first request after inactivity.
 
-The deployed service and Registry entry are both at `0.1.4`. The manifest in
-[`registry-server.example.json`](registry-server.example.json) was validated
-and published after deployment. The `v0.1.4` GitHub release and PyPI package
-are also published. The hosted endpoint was smoke-tested on 21 December 2026:
-initialization reported server version `0.1.4`, tool discovery returned both
-tools, and `check_issue_readiness` and `scan_repository` each returned a valid
-response. These checks verify the tested deployment at that time; they do not
-guarantee continuous availability.
+The active Registry versions and metadata are visible in the official record.
+Registry versions are immutable, so publish a new manifest version only after
+the matching server release is deployed and live initialization, discovery, and
+both tool calls have been verified. The example manifest in
+[`registry-server.example.json`](registry-server.example.json) is prepared for
+the next release; it is not evidence that the candidate is already deployed or
+published. GitHub releases and PyPI distributions are separate versioned
+records. A successful smoke test verifies that deployment at that time, not
+continuous availability.
 
 [MCPTry's ContribCheck listing](https://mcptry.com/servers/io.github.gokul-debugger/contribcheck)
 is a third-party directory and may refresh its Registry metadata separately.

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.1.5 - 2026-12-26
+
+### Improved
+
+- Expand MCP tool and argument descriptions with accepted references, examples,
+  actor behavior, label filters, ranking, and mode-specific scan limits.
+- Add regression coverage for the local stdio and hosted HTTP tool schemas.
+
+### Packaging
+
+- Include the README logo asset in source distributions.
+
 ## 0.1.4 - 2026-12-20
 
 ### Added

@@ -136,6 +136,11 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
     cache = _ResultCache() if public_only else None
     max_candidates = PUBLIC_SCAN_MAX_CANDIDATES if public_only else 10
     default_candidates = min(5, max_candidates)
+    actor_default_note = (
+        " Omission does not assume a username in hosted public mode."
+        if public_only
+        else " If omitted, local stdio may use GITHUB_ACTOR when set."
+    )
     server: MCPServer[None] = MCPServer(
         "ContribCheck",
         version=__version__,
@@ -153,7 +158,11 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 min_length=1,
                 max_length=512,
-                description="GitHub issue URL or owner/repository#number to inspect.",
+                description=(
+                    "One GitHub issue to inspect: use a URL such as "
+                    "https://github.com/owner/repo/issues/123 or shorthand "
+                    "owner/repo#123. Repository-only and pull-request URLs are not accepted."
+                ),
             ),
         ],
         actor: Annotated[
@@ -161,13 +170,18 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 max_length=100,
                 description=(
-                    "Optional GitHub username for assignment checks and excluding your own "
-                    "work claims from competing-contributor signals."
+                    "Optional GitHub username for the contributor being checked. Assignments "
+                    "and explicit work claims are evaluated relative to this user."
+                    f"{actor_default_note}"
                 ),
             ),
         ] = None,
     ) -> InspectionReport:
-        """Check an issue URL or owner/repository#number for blockers and next steps."""
+        """Inspect one issue for blockers, cautions, unknown checks, and next actions.
+
+        Use the evidence to decide what to verify before starting; a ready result is not
+        maintainer permission or a prediction that a pull request will be merged.
+        """
 
         try:
             target = parse_issue_reference(reference, default_host=host)
@@ -204,14 +218,20 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 min_length=1,
                 max_length=512,
-                description="GitHub repository as owner/repository or a repository URL.",
+                description=(
+                    f"One repository on {host}, as owner/repository or a repository URL "
+                    f"such as https://{host}/owner/repo. Do not pass an issue URL."
+                ),
             ),
         ],
         label: Annotated[
             str | None,
             Field(
                 max_length=256,
-                description="Optional exact issue label used to filter open issues.",
+                description=(
+                    "Optional label filter for open-issue discovery. Provide one label name "
+                    "or comma-separated label names; omit it to include issues with any label."
+                ),
             ),
         ] = None,
         candidates: Annotated[
@@ -219,7 +239,11 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 ge=1,
                 le=max_candidates,
-                description="Number of recent open issues to inspect before ranking.",
+                description=(
+                    f"Inspection budget: number of recently updated open issues to inspect "
+                    f"before ranking. Default {default_candidates}; range 1 to {max_candidates}. "
+                    "Pull requests are excluded."
+                ),
             ),
         ] = default_candidates,
         limit: Annotated[
@@ -227,7 +251,11 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 ge=1,
                 le=max_candidates,
-                description="Maximum number of successfully ranked issue reports to return.",
+                description=(
+                    f"Maximum number of successful issue reports to return, ranked ready, "
+                    f"caution, then blocked. Per-issue errors are still included. "
+                    f"Default {default_candidates}; range 1 to {max_candidates}."
+                ),
             ),
         ] = default_candidates,
         actor: Annotated[
@@ -235,13 +263,18 @@ def create_server(*, public_only: bool = False) -> MCPServer[None]:
             Field(
                 max_length=100,
                 description=(
-                    "Optional GitHub username for assignment checks and excluding your own "
-                    "work claims from competing-contributor signals."
+                    "Optional GitHub username for the contributor being checked. Assignments "
+                    "and explicit work claims are evaluated relative to this user."
+                    f"{actor_default_note}"
                 ),
             ),
         ] = None,
     ) -> ScanReport:
-        """Rank a bounded sample of recent open issues; optionally filter by label."""
+        """Rank a bounded recent sample of open issues, optionally filtered by label.
+
+        This is a shortlist, not an exhaustive repository audit; GitHub pull requests are
+        excluded from discovery and unverified checks remain explicit in each report.
+        """
 
         try:
             name = parse_repository_reference(repository, host=host)

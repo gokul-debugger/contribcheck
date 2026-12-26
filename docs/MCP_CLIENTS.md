@@ -3,7 +3,9 @@
 For hosted MCP, add `https://contribcheck-mcp.onrender.com/mcp` to a compatible
 client as a Streamable HTTP server. No ContribCheck installation or client-side
 GitHub token is needed. See [Hosted Streamable HTTP](../README.md#hosted-streamable-http)
-for Codex and Claude Code commands, or use the hosted examples below.
+for Codex and Claude Code commands, or use the hosted examples below. Accepted
+inputs, defaults, and local-versus-hosted scan limits are documented in the
+[tool input reference](REMOTE_MCP.md#tool-inputs).
 
 For local stdio, install the optional server and locate its executable:
 

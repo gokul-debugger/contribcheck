@@ -58,8 +58,19 @@ def test_remote_mcp_lists_tools_over_streamable_http() -> None:
             for tool in tools
             for prop in tool["inputSchema"]["properties"].values()
         )
+        issue = next(tool for tool in tools if tool["name"] == "check_issue_readiness")
+        issue_properties = issue["inputSchema"]["properties"]
+        assert "owner/repo#123" in issue_properties["reference"]["description"]
+        assert "GITHUB_ACTOR" not in issue_properties["actor"]["description"]
         scan = next(tool for tool in tools if tool["name"] == "scan_repository")
-        assert scan["inputSchema"]["properties"]["candidates"]["maximum"] == 3
+        scan_properties = scan["inputSchema"]["properties"]
+        assert "https://github.com/owner/repo" in scan_properties["repository"]["description"]
+        assert "comma-separated label names" in scan_properties["label"]["description"]
+        assert scan_properties["candidates"]["default"] == 3
+        assert scan_properties["candidates"]["maximum"] == 3
+        assert scan_properties["limit"]["default"] == 3
+        assert "Default 3; range 1 to 3" in scan_properties["candidates"]["description"]
+        assert "Default 3; range 1 to 3" in scan_properties["limit"]["description"]
 
 
 def test_remote_mcp_allows_configured_host_and_rejects_unknown_host() -> None:

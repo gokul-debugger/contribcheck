@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "contribcheck"
-version = "0.1.4"
+version = "0.1.5"
 description = "Check whether a GitHub issue is genuinely ready for open-source contribution"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -80,6 +80,7 @@ include = [
   "docs/MCP_CLIENTS.md",
   "docs/REMOTE_MCP.md",
   "docs/registry-server.example.json",
+  "docs/contribcheck-logo.png",
   "docs/contribcheck-icon.svg",
   "skills/contribcheck/SKILL.md",
   "CHANGELOG.md",
