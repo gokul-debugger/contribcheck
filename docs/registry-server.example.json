@@ -3,7 +3,7 @@
   "name": "io.github.gokul-debugger/contribcheck",
   "title": "ContribCheck",
   "description": "Check GitHub issue readiness and shortlist open-source contribution opportunities.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "websiteUrl": "https://debuggerpaco.pages.dev/contribcheck/",
   "icons": [
     {

@@ -22,6 +22,22 @@ async def test_stdio_discovers_read_only_tools_and_rejects_other_hosts() -> None
     async with Client(server, mode="legacy", read_timeout_seconds=10) as client:
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
         assert set(tools) == {"check_issue_readiness", "scan_repository"}
+        issue_properties = tools["check_issue_readiness"].input_schema["properties"]
+        assert (
+            "https://github.com/owner/repo/issues/123"
+            in issue_properties["reference"]["description"]
+        )
+        assert "GITHUB_ACTOR" in issue_properties["actor"]["description"]
+        scan_properties = tools["scan_repository"].input_schema["properties"]
+        assert "https://github.com/owner/repo" in scan_properties["repository"]["description"]
+        assert "comma-separated label names" in scan_properties["label"]["description"]
+        assert scan_properties["candidates"]["default"] == 5
+        assert scan_properties["candidates"]["maximum"] == 10
+        assert scan_properties["limit"]["default"] == 5
+        assert "shortlist" in (tools["scan_repository"].description or "").lower()
+        assert "permission" in (tools["check_issue_readiness"].description or "").lower()
+        assert "Default 5; range 1 to 10" in scan_properties["candidates"]["description"]
+        assert "Default 5; range 1 to 10" in scan_properties["limit"]["description"]
         for tool in tools.values():
             assert tool.annotations and tool.annotations.read_only_hint is True
             assert tool.output_schema is not None
